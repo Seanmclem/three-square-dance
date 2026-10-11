@@ -39,6 +39,7 @@ const api: Record<string, (...a: any[]) => unknown> = {
   getAppInfo: appInfo, getPref: (k: string) => getPref(ws, k), setPref: (k: string, v: string | null) => setPref(ws, k, v),
   listProjects: () => P.listProjects(ws), saveScene: (p: string, s: string, j: string) => P.saveScene(ws, p, s, j),
   writeGameFile: (p: string, j: string) => P.writeGameFile(ws, p, j), writeProjectManifest: (p: string, j: string) => P.writeProjectManifest(ws, p, j),
+  writeLightmap: (p: string, s: string, b: string) => P.writeLightmap(ws, p, s, b),
   getLastSession: () => getLastSession(ws), setLastSession: (s: { projectId: string; sceneId: string } | null) => setLastSession(ws, s),
   writeAutosave: (m: { projectId: string | null; sceneId: string | null }, j: string) => P.writeAutosave(ws, m, j),
   readAutosave: () => P.readAutosave(ws), clearAutosave: () => P.clearAutosave(ws),

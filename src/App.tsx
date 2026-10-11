@@ -11,6 +11,7 @@ import { assetManager } from "@/core/AssetManager";
 import { InputManager } from "@/core/InputManager";
 import { WorldState } from "@/world/WorldState";
 import { ZoneManager } from "@/world/ZoneManager";
+import { bakeLightmap } from "@/editor/LightBaker";
 import { levelElevation } from "@/world/levels";
 import { MoverSystem } from "@/world/MoverSystem";
 import { armTransformWatchdog } from "@/world/transformWatchdog";
@@ -108,7 +109,7 @@ import { BakeDialog } from "@/ui/BakeDialog";
 import { PrintExportDialog } from "@/ui/PrintExportDialog";
 import { MAT_CAT_ORDER } from "@/ui/materialCategories";
 import type {
-  GameConfig, ToolId, Vec2, Vec3, SelectedObjectPayload, SelectedRef, WorldObject, ZoneDef, FloorDef, WallDef, Opening, MaterialDef, QualityScale, PlatformDef, StairDef, LadderDef, ShapeDef, SceneFile, AssetDef, AttachedCollider, LeftPanelId, PlayerSettings, ScriptAction, ScriptDef, TriggerVolume, CheckpointDef, LightDef, GroupDef, Attribution, JsonValue, StateSchema, NodeLinks, DecalTexDef, DecalKind, DecalDef, PreviewMode, DialogueTreeDef, ItemDef, WorldAudio, SoundDef, SkyboxDef, GraphicDef, UiElementDef, PrefabDef, PrefabVarValue, BrushViewBackground, CharacterDef } from "@/types";
+  GameConfig, ToolId, Vec2, Vec3, SelectedObjectPayload, SelectedRef, WorldObject, ZoneDef, FloorDef, WallDef, Opening, MaterialDef, QualityScale, PlatformDef, StairDef, LadderDef, ShapeDef, SceneFile, AssetDef, AttachedCollider, LeftPanelId, PlayerSettings, ScriptAction, ScriptDef, TriggerVolume, CheckpointDef, LightDef, GroupDef, Attribution, JsonValue, StateSchema, NodeLinks, DecalTexDef, DecalKind, DecalDef, PreviewMode, DialogueTreeDef, ItemDef, WorldAudio, SoundDef, SkyboxDef, GraphicDef, UiElementDef, PrefabDef, PrefabVarValue, BrushViewBackground, CharacterDef, LightmapStatus } from "@/types";
 import { isGameplayMode, HIDDEN_CATEGORY, DEFAULT_BRUSH_BACKGROUND } from "@/types";
 
 const ASSET_CATEGORIES = ["Furniture", "Props", "Structures", "Lights", "Characters", "Vegetation", "Other", HIDDEN_CATEGORY];
@@ -429,6 +430,8 @@ export default function App() {
   const [zoneLights,      setZoneLights]       = useState<LightDef[]>([]);
   // World-level ambient/sun (WorldConfig) — synced from the world:lighting bus event;
   // seeded with the visual-parity defaults so the panel works before any load/save.
+  const [lightmapStatus, setLightmapStatus] = useState<LightmapStatus | null>(null);
+  const [bakeProgress, setBakeProgress] = useState<{ fraction?: number; error?: string } | null>(null);
   const [worldLighting,   setWorldLighting]    = useState<{ ambient: { color: string; intensity: number }; sun: { color: string; intensity: number }; envIntensity: number; quality?: "fancy" | "fast" }>({
     ambient: { color: "#aabbcc", intensity: 0.5 },
     sun:     { color: "#fff4e0", intensity: 2.0 },
@@ -509,6 +512,8 @@ export default function App() {
     zones.enableEditorGhosts();   // see-through editorGhost ceilings (editor shell only)
     zones.enableLevelDimming();   // translucent non-active floor levels (editor shell only)
     zones.setShowAllLevels(showAllFloors);
+    // Baked lighting images live in the open game's folder (Phase 90 C).
+    zones.gameBaseUrl = () => projectRef.current ? `/games/${projectRef.current.store.id}/` : null;
     zonesRef.current = zones;
     const history   = new HistoryManager(world, syncHistory);
     historyRef.current = history;
@@ -1218,6 +1223,8 @@ export default function App() {
       }),
       bus.on("world:lighting", ({ ambient, sun, envIntensity, quality }) => setWorldLighting({ ambient, sun, envIntensity: envIntensity ?? 1, quality: quality ?? "fancy" })),
       bus.on("world:audio", ({ audio }) => setWorldAudio(audio)),
+      bus.on("lightmap:status", ({ status }) => setLightmapStatus(status)),
+      bus.on("zone:loaded", () => { const z = zonesRef.current; if (z) setLightmapStatus(z.lightmapStatus()); }),
       bus.on("world:sky", ({ skybox }) => setWorldSkybox(skybox)),
       bus.on("spawn:placed", () => {
         // The initial spawn is singular; break out of placing mode after setting it.
@@ -2030,6 +2037,40 @@ export default function App() {
     setIsDirty(true);
     syncHistory();
   }, [syncHistory]);
+
+  // Baked lighting (Phase 90 C): render the Baked lights into a lightmap, save the
+  // image beside the scene, and point the scene at it (saved with the scene).
+  const handleBakeLighting = useCallback(async (): Promise<void> => {
+    const world = worldRef.current, zones = zonesRef.current, scene = sceneRef.current, proj = projectRef.current;
+    const api = desktop();
+    if (!world || !zones || !scene) return;
+    if (!proj || !api) { setBakeProgress({ error: "Open a game in the desktop app to bake: the image is saved in the game's folder." }); return; }
+    setBakeProgress({ fraction: 0 });
+    try {
+      const { lighting, png } = await bakeLightmap({
+        renderer: scene.renderer, surfaces: zones.bakeSurfaces(), occluders: zones.bakeOccluders(), lights: zones.bakeLights(),
+        onProgress: fraction => setBakeProgress({ fraction }),
+      });
+      const bytes = new Uint8Array(await png.arrayBuffer());
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      const { file } = await api.writeLightmap(proj.store.id, proj.sceneId, btoa(bin));
+      world.setBakedLighting({ ...lighting, file, bakedAt: new Date().toISOString() });
+      setIsDirty(true);
+      setBakeProgress(null);
+    } catch (e) {
+      setBakeProgress({ error: e instanceof Error ? e.message : String(e) });
+    }
+  }, []);
+
+  // A scene can load before its project is known; its lightmap waits for the folder.
+  useEffect(() => { if (project) zonesRef.current?.refreshLightmapSource(); }, [project]);
+
+  const handleClearBake = useCallback((): void => {
+    worldRef.current?.setBakedLighting(undefined);
+    setIsDirty(true);
+    setBakeProgress(null);
+  }, []);
 
   const handleWorldAudioChange = useCallback((changes: Partial<WorldAudio>): void => {
     const world = worldRef.current;
@@ -4480,6 +4521,10 @@ export default function App() {
         onWorldAudioChange={handleWorldAudioChange}
         zoneLights={zoneLights}
         onSelectLight={handleSelectLight}
+        lightmapStatus={lightmapStatus}
+        bakeProgress={bakeProgress}
+        onBakeLighting={handleBakeLighting}
+        onClearBake={handleClearBake}
         bus={busRef.current}
         onPreviewClip={(objectId, clipName) => objectPlacerRef.current?.previewClip(objectId, clipName)}
         onStopPreview={(objectId) => objectPlacerRef.current?.stopPreview(objectId)}

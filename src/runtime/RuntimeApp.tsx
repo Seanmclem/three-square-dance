@@ -266,7 +266,11 @@ export default function RuntimeApp() {
           // fall through to engine init so the sky backdrop still renders
         }
         if (!active) return;
-        if (loaded) assetManager.setBaseUrl(loaded.assetsBaseUrl.href);
+        if (loaded) {
+          assetManager.setBaseUrl(loaded.assetsBaseUrl.href);
+          const gameUrl = loaded.url.href;   // baked lighting images resolve beside the scenes
+          zones.gameBaseUrl = () => gameUrl;
+        }
       }
 
       // Base URL must be set before any manifest fetch. verifyFiles:false —

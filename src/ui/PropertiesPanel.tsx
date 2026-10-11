@@ -10,7 +10,7 @@ import type {
   PlatformDef, StairDef, StairRailingDef, StairUndersideMode, StairTurn, LadderDef, ZoneDef, ZoneType, PlayerSettings, LocomotionState, AssetDef, TriggerVolume, TriggerVolumeShape, TriggerVolumeVisual, CheckpointDef, StateSchema, EnemyAIDef, ScriptDef, MoverDef, LightDef,
   GroupDef, AttachedCollider, AttachedColliderShape, NodeLinks, WallNode, Vec2,
   DecalDef, DecalTexDef, ShapeDef, ShapeBrushMesh, BrushFace, WorldAudio, AudioPlaylist, PlaylistEntry, AttachedSound, AudioMix, SoundDef,
-  PrefabDef, PrefabInstanceRecord, PrefabVariableDef, PrefabVarValue, BrushViewBackground, SkyboxDef, PlayerFeel,
+  PrefabDef, PrefabInstanceRecord, PrefabVariableDef, PrefabVarValue, BrushViewBackground, SkyboxDef, PlayerFeel, LightmapStatus,
 } from "@/types";
 import { DEFAULT_BRUSH_BACKGROUND, DEFAULT_BRUSH_COLOR } from "@/types";
 import { softSettings, setSoftSettings, type SoftSettings } from "@/editor/softFalloff";
@@ -511,6 +511,11 @@ interface PropertiesPanelProps {
   // Active zone's placed lights + row-click selection (LIGHTS list under the Light tool).
   zoneLights?:              LightDef[];
   onSelectLight?:           (id: string) => void;
+  // Baked lighting (Phase 90 C) on the Lights page.
+  lightmapStatus?:          LightmapStatus | null;
+  bakeProgress?:            { fraction?: number; error?: string } | null;
+  onBakeLighting?:          () => void;
+  onClearBake?:             () => void;
   bus?:                     EventBus;
   onPreviewClip?:           (objectId: string, clipName: string) => void;
   onStopPreview?:           (objectId: string) => void;
@@ -577,6 +582,7 @@ export function PropertiesPanel({
   lightingOverridden, onInheritLighting, onPromoteLighting, audioMixOverridden, onInheritAudioMix, onPromoteAudioMix,
   onPlayerSettingsChange, onSpawnPositionChange,
   worldLighting, onWorldLightingChange, worldAudio, onWorldAudioChange, zoneLights = [], onSelectLight,
+  lightmapStatus, bakeProgress, onBakeLighting, onClearBake,
   bus, onPreviewClip, onStopPreview, onAutoPlayChange,
   decalTextures = [], multiSelected = [], onCopy, onDuplicate, onGroupSelected, onSelectGroup, onBake, onPrintExport, defaultColliderFor, onSaveCollidersToAsset, hullPointsFor,
   prefabInfo, onEditPrefab, onSelectInstance, onPrefabVariablesChange, onPrefabOriginChange, onPrefabReexpand, onPrefabPushToPrefab, onPrefabUnlink, onPrefabDeleteInstance,
@@ -913,6 +919,11 @@ export function PropertiesPanel({
               )}
               {worldLighting && onWorldLightingChange && (
                 <WorldLightSection lighting={worldLighting} onChange={onWorldLightingChange} />
+              )}
+              {onBakeLighting && onClearBake && (
+                <BakedLightingSection status={lightmapStatus ?? null} progress={bakeProgress ?? null}
+                  bakedLights={zoneLights.filter(l => l.baked && l.kind !== "directional").length}
+                  onBake={onBakeLighting} onClear={onClearBake} />
               )}
               <LightListSection lights={zoneLights} onSelect={onSelectLight} />
             </>
@@ -7192,6 +7203,21 @@ function LightView({ selected, onDelete, onObjectUpdate, onCreatePrefab, prefabS
         )}
       </div>
 
+      {light.kind !== "directional" && (
+        <div>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+            <input type="checkbox" checked={light.baked ?? false}
+              onChange={e => update({ baked: e.target.checked || undefined })} />
+            <span style={{ color: "#c0c0c0", fontSize: 11, fontFamily: "monospace" }}>BAKED</span>
+          </label>
+          <div style={{ color: "#98a2b8", fontSize: 10, fontFamily: "monospace", lineHeight: 1.4, marginTop: 4 }}>
+            {light.baked
+              ? "Worked out ahead of time by Bake lighting (Lights page), with soft shadows. While the bake is up to date it costs nothing in game; flicker, BOUNCE and script on/off don't apply. Until then it's lit in real time with the settings below."
+              : "Real-time. Tick to bake it into the scene's lightmap instead (Lights page)."}
+          </div>
+        </div>
+      )}
+
       <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
         <input type="checkbox" checked={light.castShadow}
           onChange={e => update({ castShadow: e.target.checked })} />
@@ -8417,6 +8443,58 @@ function LightingQualitySection({ quality, onChange }: {
         Saved with the scene — published games use it too. FAST drops the
         fill/rim lights for framerate on big levels. (Turning light intensity
         to 0 does NOT save performance — only FAST removes their GPU cost.)
+      </div>
+    </div>
+  );
+}
+
+const BAKE_HELP = `Baking works lights out once, ahead of time, and saves the result as an image beside the scene. A baked light then costs nothing while playing: no shadow slot, no per-pixel work, whether you're near it or not, so you can have as many as you like.
+- Tick BAKED on point and spot lights that don't move, flicker or get switched by scripts
+- Press Bake lighting, then save the scene
+- Bakes walls, floors, platforms, stairs and shapes that don't move; placed objects cast shadows into it but aren't lit by it
+- Shadows are always on and soft. Light doesn't bounce off walls yet
+- Moving a baked light puts it back to real-time until you bake again; changing a wall leaves that wall without baked light until you bake again`;
+
+function BakedLightingSection({ status, progress, bakedLights, onBake, onClear }: {
+  status:      LightmapStatus | null;
+  progress:    { fraction?: number; error?: string } | null;
+  bakedLights: number;
+  onBake:      () => void;
+  onClear:     () => void;
+}) {
+  const baking = progress?.fraction !== undefined;
+  const state = status?.state ?? "none";
+  const when = status?.bakedAt ? new Date(status.bakedAt).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : "";
+  const line = baking ? `Baking... ${Math.round((progress!.fraction ?? 0) * 100)}%`
+    : state === "none"
+      ? bakedLights === 0 ? "No lights are marked Baked. Select a point or spot light and tick BAKED." : `${bakedLights} light${bakedLights === 1 ? "" : "s"} marked Baked, not baked yet.`
+    : state === "loading" ? "Loading the lightmap..."
+    : state === "missing" ? "The lightmap image is missing, so baked lights are lit in real time. Bake again."
+    : state === "lights-changed" ? "Out of date: a baked light changed or was added. Baked lights are lit in real time until you bake again."
+    : status!.staleSurfaces > 0 ? `Out of date: ${status!.staleSurfaces} surface${status!.staleSurfaces === 1 ? "" : "s"} changed since the bake (${when}) and show no baked light until you bake again.`
+    : `Up to date: ${status!.bakedLights} light${status!.bakedLights === 1 ? "" : "s"} baked ${when}.`;
+  const warn = !baking && (state === "missing" || state === "lights-changed" || (state === "current" && (status?.staleSurfaces ?? 0) > 0));
+  const btn = (enabled: boolean): React.CSSProperties => ({
+    flex: 1, padding: "6px 0", borderRadius: 4, fontSize: 11, fontFamily: "monospace",
+    border: "1px solid rgba(255,255,255,0.12)", background: "rgba(46,46,46,0.9)",
+    color: enabled ? "#dde3f0" : "#7a8294", cursor: enabled ? "pointer" : "default",
+  });
+  return (
+    <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", flexDirection: "column", gap: 8 }}>
+      <InfoBlurb heading="BAKED LIGHTING" text={BAKE_HELP} />
+      <div style={{ color: warn ? "#f0c674" : "#c2cadb", fontSize: 11, fontFamily: "monospace", lineHeight: 1.5 }}>{line}</div>
+      {progress?.error && <div style={{ color: "#ff8a80", fontSize: 11, fontFamily: "monospace", lineHeight: 1.5 }}>Bake failed: {progress.error}</div>}
+      <div style={{ display: "flex", gap: 4 }}>
+        <button disabled={baking || bakedLights === 0} onClick={onBake} style={btn(!baking && bakedLights > 0)}
+          title="Work out the Baked lights into the scene's lightmap (save the scene afterwards)">
+          {state === "none" ? "Bake lighting" : "Bake again"}
+        </button>
+        {state !== "none" && (
+          <button disabled={baking} onClick={onClear} style={btn(!baking)}
+            title="Drop the bake: baked lights go back to real-time (save the scene afterwards)">
+            Clear bake
+          </button>
+        )}
       </div>
     </div>
   );

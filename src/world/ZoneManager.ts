@@ -19,11 +19,12 @@ import { despawnedKey } from "@/scripting/entityState";
 import { fadeMeshes, cancelAllFades } from "@/world/meshFade";
 import { buildOverlayDecalMesh, decalProjectorBox, type DecalTextures } from "@/world/decals/DecalBuilder";
 import { makeSurfaceDecalMaterial, updateSurfaceDecalUniforms, slotFromDecal, MAX_SURFACE_DECALS } from "@/world/decals/surfaceDecals";
+import { Lightmaps, canBakeLight } from "@/world/lightmap/Lightmaps";
 import type { ObjectPlacer } from "@/preview/ObjectPlacer";
 import type { MoverSystem } from "@/world/MoverSystem";
 import type { EventBus } from "@/core/EventBus";
 import type { WorldState } from "@/world/WorldState";
-import type { FloorDef, FloorMeshDef, WallDef, ZoneDef, PlatformDef, StairDef, LadderDef, ShapeDef, WorldObject, TriggerVolume, DecalDef, LightDef } from "@/types";
+import type { FloorDef, FloorMeshDef, WallDef, ZoneDef, PlatformDef, StairDef, LadderDef, ShapeDef, WorldObject, TriggerVolume, DecalDef, LightDef, LightmapStatus } from "@/types";
 import { isGameplayMode } from "@/types";
 import type RAPIER from "@dimforge/rapier3d-compat";
 
@@ -247,6 +248,12 @@ export class ZoneManager {
 
   // Authored light flicker runs only between preview:start/stop (mover precedent)
   private _flickerActive = false;
+
+  // Baked lighting (Phase 90 C). Idle, and free, unless the scene has a bake.
+  private readonly _lightmaps = new Lightmaps(() => this._refreshBake());
+  private _bakeLive = false;   // the bake stands in for its baked lights right now
+  /** The game's folder URL (lightmap images live beside the scenes); set by the host. */
+  gameBaseUrl: () => string | null = () => null;
 
   // Floor dimming state (non-active levels rendered translucent). Editor-only:
   // never active in the runtime shell (only the editor calls enableLevelDimming),
@@ -537,16 +544,20 @@ export class ZoneManager {
       this._bus.on("light:added", ({ zoneId, light }) => {
         const entry = this._loadedZones.get(zoneId);
         if (entry) this._buildLight(zoneId, light, entry);
+        this._refreshBake();
       }),
       this._bus.on("light:updated", ({ zoneId, id }) => {
         const entry = this._loadedZones.get(zoneId);
         const def   = this._worldState.zones.get(zoneId)?.lights?.find(l => l.id === id);
         if (entry && def) this._buildLight(zoneId, def, entry);   // removes the old entry first
+        this._refreshBake();
       }),
       this._bus.on("light:removed", ({ zoneId, id }) => {
         const entry = this._loadedZones.get(zoneId);
         if (entry) this._removeLight(entry, id);
+        this._refreshBake();
       }),
+      this._bus.on("world:baked-lighting", () => this._refreshBake()),
       // light_on/light_off/toggle_light script actions — runtime-only, via intensity
       // (light counts never change → no shader recompiles). Reset on preview:stop.
       this._bus.on("light:set", ({ targetId, op }) => this._setLightOp(targetId, op)),
@@ -780,6 +791,9 @@ export class ZoneManager {
     };
 
     // ── Lights ────────────────────────────────────────────────────────────
+    // A current bake replaces its baked lights (they're never added to the scene).
+    this._lightmaps.setRef(this._worldState.world?.bakedLighting, this.gameBaseUrl());
+    this._bakeLive = this._lightmaps.lightsCurrent(this._sceneLights());
     for (const light of zone.lights ?? []) this._buildLight(zoneId, light, zoneEntry);
     this._loadedZones.set(zoneId, zoneEntry);
     for (const obj of zone.objects) this._buildObjectColliders(zoneId, obj, zoneEntry);
@@ -882,6 +896,7 @@ export class ZoneManager {
 
     // Dispose any dim-cloned materials that are now orphaned
     this._pruneDimMaterials();
+    if (this._lightmaps.ref) this._lightmaps.apply(this.bakeSurfaces());   // drops this zone's copies
   }
 
   // ── Floor helpers ─────────────────────────────────────────────────────────
@@ -1835,6 +1850,10 @@ export class ZoneManager {
     }
     this._dimmedMeshes.clear();
     this._pruneDimMaterials();
+    // Every build path ends here: with both swaps undone, surfaces carry their own
+    // materials, so the lightmap goes onto those (and dims / ghosts copy it).
+    this._restoreGhosts();
+    this._sweepLightmaps();
 
     if (!this._levelDimming || this._dimSuspended || this._showAllLevels) {
       this._applyGhosts();
@@ -1892,8 +1911,7 @@ export class ZoneManager {
     this._applyGhosts();
   }
 
-  private _applyGhosts(): void {
-    // Restore all previously ghosted meshes first
+  private _restoreGhosts(): void {
     for (const [mesh, origMat] of this._ghostedMeshes) {
       mesh.material = origMat;
       delete (mesh.userData as { ghostPick?: boolean }).ghostPick;
@@ -1901,6 +1919,11 @@ export class ZoneManager {
     this._ghostedMeshes.clear();
     for (const m of this._ghostMaterials) m.dispose();
     this._ghostMaterials.clear();
+  }
+
+  private _applyGhosts(): void {
+    // Restore all previously ghosted meshes first
+    this._restoreGhosts();
 
     // Dimming ends here too, so this one notice covers both swaps.
     if (!this._editorGhosts || this._ghostsSolid) { this._bus.emit("materials:swapped", {}); return; }
@@ -2175,13 +2198,17 @@ export class ZoneManager {
     // the marker; the commit's light:updated rebuild lands on the same transform.
     light.userData = { editorId: def.id, editorType: "light", zoneId, selectable: false };
     configureShadow(light, def);
-    entry.lightsGroup.add(light);
+    // Baked and the bake is current: the lightmap already holds this light, so the
+    // real one stays out of the scene (no shadow slot, no per-pixel cost). The entry
+    // and marker remain, so it can still be picked, moved and edited.
+    const inScene = !(def.baked && canBakeLight(def) && this._bakeLive);
+    if (inScene) entry.lightsGroup.add(light);
 
     if (light instanceof THREE.SpotLight || light instanceof THREE.DirectionalLight) {
       const dir = lightAimDir(def);
       light.target.position.set(p.x + dir.x * 5, p.y + dir.y * 5, p.z + dir.z * 5);
       light.target.userData = { editorId: def.id, editorType: "light", zoneId, selectable: false };
-      entry.lightsGroup.add(light.target);
+      if (inScene) entry.lightsGroup.add(light.target);
     }
 
     const marker = this._buildLightMarker(zoneId, def);
@@ -2191,7 +2218,7 @@ export class ZoneManager {
       bounce = new THREE.PointLight(def.color, 0, def.range ?? 0);
       bounce.userData = { editorId: def.id, editorType: "light", zoneId, selectable: false };
       configureShadow(bounce, def);   // same blockers as its light, same Static freeze
-      entry.lightsGroup.add(bounce);
+      if (inScene) entry.lightsGroup.add(bounce);
     }
     const le: LightEntry = {
       light, marker, def, bounce,
@@ -2376,6 +2403,107 @@ export class ZoneManager {
       this._placeBounce(entry, le);   // the surfaces around it may have moved
       this._syncBounceShadow(le);
     }
+  }
+
+  // ── Baked lighting (Phase 90 C) ───────────────────────────────────────────
+  // The scene's bake (WorldConfig.bakedLighting) is applied in the dimming sweep, so
+  // it lands on every rebuilt surface. With no bake, every path here returns at once.
+
+  private _sceneLights(): LightDef[] {
+    const out: LightDef[] = [];
+    for (const zoneId of this._loadedZones.keys()) out.push(...(this._worldState.zones.get(zoneId)?.lights ?? []));
+    return out;
+  }
+
+  /** Re-check the bake after it or a light changed. When whether it stands in for
+   *  the baked lights flips, those lights are rebuilt in or out of the scene. */
+  private _refreshBake(): void {
+    const ref = this._worldState.world?.bakedLighting;
+    if (!ref && !this._lightmaps.ref && !this._bakeLive) {
+      if (this._sceneLights().some(l => l.baked)) this._emitLightmapStatus();
+      return;
+    }
+    this._lightmaps.setRef(ref, this.gameBaseUrl());
+    const live = this._lightmaps.lightsCurrent(this._sceneLights());
+    if (live !== this._bakeLive) {
+      this._bakeLive = live;
+      for (const [zoneId, entry] of this._loadedZones)
+        for (const def of this._worldState.zones.get(zoneId)?.lights ?? [])
+          if (def.baked) this._buildLight(zoneId, def, entry);
+    }
+    this._applyDimming();   // runs the sweep
+    this._emitLightmapStatus();
+  }
+
+  /** The host now knows the game's folder (editor: a project was opened). */
+  refreshLightmapSource(): void {
+    if (this._lightmaps.textureState !== "waiting") return;
+    this._lightmaps.reload(this.gameBaseUrl());
+    this._refreshBake();
+  }
+
+  private _sweepLightmaps(): void {
+    if (!this._lightmaps.ref) return;
+    if (this._bakeLive) this._lightmaps.apply(this.bakeSurfaces());
+    else this._lightmaps.removeAll();
+    this._emitLightmapStatus();
+  }
+
+  private _emitLightmapStatus(): void {
+    this._bus.emit("lightmap:status", { status: this.lightmapStatus() });
+  }
+
+  /** For the Lights page: is there a bake, is it in use, what changed since. */
+  lightmapStatus(): LightmapStatus {
+    const ref = this._lightmaps.ref;
+    const bakedLights = this._sceneLights().filter(l => l.baked && canBakeLight(l)).length;
+    if (!ref) return { state: "none", bakedLights, staleSurfaces: 0 };
+    const tex = this._lightmaps.textureState;
+    const state = tex === "missing" ? "missing" : !this._bakeLive ? "lights-changed" : tex === "loading" || tex === "waiting" ? "loading" : "current";
+    return { state, bakedLights, staleSurfaces: this._bakeLive ? this._lightmaps.staleSurfaces : 0, bakedAt: ref.bakedAt };
+  }
+
+  /** Surfaces a bake covers: walls (with trims and liners), floors, platforms, stairs
+   *  and shapes that don't move, are drawn in game and are opaque. */
+  bakeSurfaces(): THREE.Mesh[] {
+    const out: THREE.Mesh[] = [];
+    for (const entry of this._loadedZones.values()) {
+      for (const g of [entry.wallsGroup, entry.floorsGroup, entry.platformsGroup, entry.stairsGroup, entry.shapesGroup])
+        g.traverse(o => { if (this._bakeable(o)) out.push(o as THREE.Mesh); });
+    }
+    return out;
+  }
+
+  /** Things that only cast shadows into a bake: placed objects and ladders that don't move. */
+  bakeOccluders(): THREE.Mesh[] {
+    const out: THREE.Mesh[] = [];
+    for (const entry of this._loadedZones.values()) {
+      for (const g of [entry.objectsGroup, entry.laddersGroup])
+        g.traverse(o => { if (this._bakeable(o)) out.push(o as THREE.Mesh); });
+    }
+    return out;
+  }
+
+  /** The scene's lights marked Baked that can be baked. */
+  bakeLights(): LightDef[] {
+    return this._sceneLights().filter(l => l.baked && canBakeLight(l));
+  }
+
+  private _bakeable(o: THREE.Object3D): boolean {
+    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || o instanceof THREE.SkinnedMesh) return false;
+    if (!o.visible) return false;
+    const ud = o.userData as { editorOnly?: boolean; hideInGame?: boolean; hiddenWall?: boolean };
+    if (ud.editorOnly || ud.hideInGame || ud.hiddenWall) return false;
+    // Judge the surface's own material, not an editor dim / ghost copy of it.
+    const own = this._dimmedMeshes.get(o) ?? this._ghostedMeshes.get(o) ?? o.material;
+    for (const m of Array.isArray(own) ? own : [own])
+      if (!m.visible || m.transparent || !m.colorWrite) return false;
+    // A mover's meshes move: their light can't be baked in.
+    for (let p: THREE.Object3D | null = o; p; p = p.parent) {
+      const id = (p.userData as { editorId?: string }).editorId;
+      if (id) return !this._movers.has(id);
+    }
+    return true;
   }
 
   private _removeLight(entry: ZoneEntry, id: string): void {
@@ -2692,5 +2820,6 @@ export class ZoneManager {
     for (const mat of this._dimMaterials) mat.dispose();
     this._dimMaterials.clear();
     this._dimmedMeshes.clear();
+    this._lightmaps.dispose();
   }
 }

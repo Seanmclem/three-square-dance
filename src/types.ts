@@ -569,6 +569,10 @@ export interface BusEvents {
   "light:set":             { targetId: string; op: "on" | "off" | "toggle" };
   // World-level ambient/sun/environment changed (or loaded) — SceneManager applies it
   // (fill/rim directionals scale with sun intensity; envIntensity drives scene.environmentIntensity).
+  // Scene's baked lighting set or cleared (WorldState.setBakedLighting) → ZoneManager.
+  "world:baked-lighting":  { bakedLighting: BakedLighting | undefined };
+  // ZoneManager → Lights page: is the bake in use, and is it up to date?
+  "lightmap:status":       { status: LightmapStatus };
   "world:lighting":        { ambient: { color: string; intensity: number }; sun: { color: string; intensity: number }; envIntensity?: number; quality?: "fancy" | "fast" };
   "spawn:mode":            { mode: "initial" | "checkpoint" };
   "spawn:placed":          Record<string, never>;
@@ -752,7 +756,31 @@ export interface LightDef {
   // the intensity, set ~1 m out from the walls / ceiling the light sits against,
   // so the surface around a flush fixture isn't left at ambient. 0 / absent = off.
   bounce?:       number;
+  // Baked (Phase 90 C): worked out ahead of time by the Bake button into the scene's
+  // lightmap. While that bake is current the light is not in the scene at all (no
+  // shadow slot, no per-pixel cost); flicker, BOUNCE and script on/off don't apply.
+  // Point and spot only. Absent = real-time.
+  baked?:        boolean;
   prefab?:       PrefabStamp;     // member of a placed prefab instance (v4.128.0)
+}
+
+/**
+ * A scene's baked lighting (Phase 90 C): one lightmap image beside the scene file plus
+ * where each surface sits in it. Surfaces are keyed by a fingerprint of their flat
+ * patches in world space (lightmap/layout.ts), so a moved or reshaped surface simply
+ * stops matching. `lights` holds each baked light's settings fingerprint at bake time;
+ * if any baked light changes, the whole bake is out of date and those lights go back
+ * to real-time until the next bake.
+ */
+export interface BakedLighting {
+  file:           string;    // game-relative PNG, e.g. "lightmaps/office-1-k3j9.png"
+  width:          number;    // image size in texels
+  height:         number;
+  scale:          number;    // light (irradiance) a fully white texel stands for
+  texelsPerMeter: number;
+  meshes:         Record<string, [number, number, number, number]>;   // surface fingerprint → [x, y, w, h] texels
+  lights:         Record<string, string>;                             // baked light id → settings fingerprint
+  bakedAt:        string;    // ISO time
 }
 
 // Locomotion states the third-person animation state machine drives (intent strings).
@@ -826,6 +854,14 @@ export interface PlayerSettings {
   footstepVolume?:     number;
 }
 
+/** Lights page status line for the scene's bake (see ZoneManager.lightmapStatus). */
+export interface LightmapStatus {
+  state:          "none" | "current" | "lights-changed" | "loading" | "missing";
+  bakedLights:    number;    // lights marked Baked in the scene
+  staleSurfaces:  number;    // bakeable surfaces with no place in the lightmap (changed since the bake)
+  bakedAt?:       string;
+}
+
 export interface WorldConfig {
   size:            { width: number; depth: number };
   ambientLight:    { color: string; intensity: number };
@@ -850,6 +886,7 @@ export interface WorldConfig {
   items?:          ItemDef[];                     // item registry — inventory counts live at gameState `inv.<id>`
   audio?:          WorldAudio;                    // scene-level ambient/music + authored mix (Phase 36)
   uiElements?:     UiElementDef[];                // custom GUI registry — visibility lives at gameState `__ui.<id>` (Phase 49)
+  bakedLighting?:  BakedLighting;                 // Phase 90 C — absent = nothing baked (zero cost)
 }
 
 // ─── Audio (Phase 36) ─────────────────────────────────────────────────────────

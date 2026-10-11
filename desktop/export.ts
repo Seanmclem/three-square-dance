@@ -182,6 +182,21 @@ export async function exportGameBundle(
   // Game manifest at bundle root — assets now live beside it.
   await writeText("manifest.json", JSON.stringify({ ...manifest, assetsBase: "./" }, null, 2));
   for (const [rel, text] of sceneTexts) await writeText(rel, text);
+  // Baked lighting images (Phase 90 C), game-relative like the scenes.
+  for (const scene of scenes) {
+    const rel = scene.world?.bakedLighting?.file;
+    if (!rel) continue;
+    try {
+      assertSafeRel(rel);
+      const stat = await Deno.stat(`${projDir}/${rel}`);
+      await Deno.mkdir(`${outDir}/${rel.slice(0, rel.lastIndexOf("/"))}`, { recursive: true });
+      await Deno.copyFile(`${projDir}/${rel}`, `${outDir}/${rel}`);
+      fileCount++;
+      totalBytes += stat.size;
+    } catch {
+      missing.push(`lightmap: file not found "${rel}"`);
+    }
+  }
   if (manifest.game && gameText !== null) await writeText(manifest.game, gameText);
 
   // Referenced asset files + pruned per-kind manifests.

@@ -1,6 +1,6 @@
 import type { EventBus } from "@/core/EventBus";
 import { DEFAULT_PLAYER_SETTINGS, SETTINGS_PAGES, resolvePlayerSettings, type SettingsPage } from "@/shared/playerSettingsDefaults";
-import type { AudioMix, PlayerSettings, CharacterDef } from "@/types";
+import type { AudioMix, PlayerSettings, CharacterDef, BakedLighting } from "@/types";
 import type { HistoryManager, Change, ChangeKind } from "@/editor/HistoryManager";
 import type {
   SceneMetadata, WorldConfig, TerrainDef,
@@ -610,6 +610,15 @@ export class WorldState {
     if (changes.mix) { this.sceneOwnsAudioMix = true; this._sceneAudioMix = { ...this._sceneAudioMix, ...changes.mix } as AudioMix; }
     this.world.audio = { ...this.world.audio, ...changes };
     this._bus.emit("world:audio", { audio: this.world.audio });
+  }
+
+  /** Bake or clear the scene's baked lighting (Phase 90 C). Not journaled: the image is
+   *  already on disk, so undo couldn't bring the old one back. */
+  setBakedLighting(bakedLighting: BakedLighting | undefined): void {
+    if (!this.world) return;
+    if (bakedLighting) this.world.bakedLighting = bakedLighting;
+    else delete this.world.bakedLighting;
+    this._bus.emit("world:baked-lighting", { bakedLighting });
   }
 
   /** Scene-level skybox selection ("sky" = procedural, else a SkyboxDef id). Not journaled

@@ -90,6 +90,38 @@ export async function writeProjectManifest(ws: Workspace, projectId: string, jso
   await atomicWriteText(path, json);
 }
 
+// ── baked lighting (Phase 90 C) ──────────────────────────────────────────────
+// games/<id>/lightmaps/<sceneId>.<stamp>.png. A fresh name per bake, so the saved
+// scene keeps pointing at its own image until the scene is saved with the new one.
+// Older images for the scene go to the workspace trash, except the one the scene
+// file on disk still uses.
+
+export async function writeLightmap(ws: Workspace, projectId: string, sceneId: string, base64: string): Promise<{ file: string }> {
+  assertSafeId(projectId);
+  assertSafeId(sceneId);
+  const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const PNG = [0x89, 0x50, 0x4e, 0x47];
+  if (!PNG.every((b, i) => bytes[i] === b)) throw new Error("lightmap is not a PNG");
+  const dir = `${gamesDir(ws)}/${projectId}/lightmaps`;
+  await Deno.mkdir(dir, { recursive: true });
+  const name = `${sceneId}.${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}.png`;
+  const tmp = `${dir}/${name}.tmp`;
+  await Deno.writeFile(tmp, bytes);
+  await Deno.rename(tmp, `${dir}/${name}`);
+
+  let keep: string | undefined;
+  try {
+    const saved = JSON.parse(await Deno.readTextFile(`${gamesDir(ws)}/${projectId}/scenes/${sceneId}.json`));
+    keep = saved?.world?.bakedLighting?.file;
+  } catch { /* new scene, nothing saved yet */ }
+  const mine = new RegExp(`^${sceneId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.[a-z0-9]{6}\\.png$`);
+  for await (const e of Deno.readDir(dir)) {
+    if (!e.isFile || e.name === name || !mine.test(e.name) || `lightmaps/${e.name}` === keep) continue;
+    await trashFile(ws, `${dir}/${e.name}`);
+  }
+  return { file: `lightmaps/${name}` };
+}
+
 // ── autosave (replaces localStorage['worldeditor_autosave']) ────────────────
 
 interface AutosaveMeta {

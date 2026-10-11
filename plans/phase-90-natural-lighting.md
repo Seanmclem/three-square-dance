@@ -1,6 +1,8 @@
 # Phase 90 · Natural lighting indoors
 
-> Status: **PLANNED** (2026-10-09). Nothing built yet.
+> Status: **C1 + C2 SHIPPED** (v4.130.0, 2026-10-11): baked direct light with soft shadows.
+> A and B planned; C3 (bounce and sky) and the rest of C4 not built. See "What shipped" in
+> Part C.
 > Three parts, smallest first; each ships on its own: **A** a shadow budget with lights
 > near the player, **B** lighting areas (ambient that depends on where you are), **C** baked
 > lighting (lightmaps).
@@ -142,6 +144,33 @@ be slow and needs Blender installed. A built-in baker re-bakes in place.
 Size: large. Its own sub-phases: C1 UV layout for walls, floors, platforms and stairs, shown
 as a checker in the editor; C2 the baker for direct light; C3 bounce and sky; C4 light modes,
 out-of-date detection and publishing.
+
+### What shipped (v4.130.0)
+
+The user asked for it "additive and optional", with no cost when unused and less cost when
+away from it or not looking. Differences from the plan above:
+
+- **Light modes:** a `baked` checkbox, not Real-time / Baked / Both. Point and spot only.
+  A current bake takes the baked lights out of the scene entirely, so their cost is zero
+  wherever the player is, not just when far away; the lightmap itself is one texture read
+  on surfaces actually drawn. A scene with no bake runs none of the code.
+- **Layout, not in the builders:** the layout is worked out from each mesh's finished
+  world-space triangles (`src/world/lightmap/layout.ts`): flat patches by facing and
+  plane, laid flat, packed per mesh, keyed by a fingerprint of the patches. No builder
+  changed; any static surface works, including CSG-cut walls. No checker view.
+- **Baker on the GPU, not a worker with rays:** three.js renders each surface flat into
+  the image with its own Lambert lighting and shadow maps, averaging 48 passes with the
+  lights nudged for soft shadows (`src/editor/LightBaker.ts`). About 7 s for office-1.
+  three-mesh-bvh isn't used. Direct light only (C3 still to do).
+- **Saved as** `games/<id>/lightmaps/<scene>.<stamp>.png` plus `WorldConfig.bakedLighting`;
+  exported with the game.
+- **Open question 2, answered:** a changed baked light puts the bake out of date and
+  those lights go back to real-time (the lightmap comes off) until the next bake; a
+  changed surface just shows no baked light until then. The Lights page says which.
+- **Open question 3:** placed objects are real-time lit only, but cast shadows into the bake.
+
+Not done: C3 (bounce, sky through windows), light probes for moving things, quality
+presets (open question 4).
 
 ## 5. Order
 
