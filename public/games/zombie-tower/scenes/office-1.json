@@ -725,8 +725,152 @@
         }
       ],
       "objects": [],
-      "lights": [],
-      "prefabInstances": []
+      "lights": [
+        {
+          "id": "light_5a1c0e01",
+          "label": "Stairwell light 1 (ground)",
+          "position": {
+            "x": -30.8,
+            "y": 2.6,
+            "z": -26.13
+          },
+          "kind": "point",
+          "color": "#ffd9a0",
+          "intensity": 30,
+          "range": 8,
+          "castShadow": true,
+          "staticShadow": true
+        },
+        {
+          "id": "light_71ec1352",
+          "label": "Stairwell light 2",
+          "position": {
+            "x": -30.95,
+            "y": 7.38,
+            "z": -34.05
+          },
+          "kind": "point",
+          "color": "#ffd9a0",
+          "intensity": 30,
+          "range": 8,
+          "castShadow": true,
+          "staticShadow": true
+        },
+        {
+          "id": "light_7f04c056",
+          "label": "Stairwell light 3",
+          "position": {
+            "x": -30.8,
+            "y": 10.74,
+            "z": -26.13
+          },
+          "kind": "point",
+          "color": "#ffd9a0",
+          "intensity": 30,
+          "range": 8,
+          "castShadow": true,
+          "staticShadow": true
+        },
+        {
+          "id": "light_0adeb658",
+          "label": "Stairwell light 4 (top)",
+          "position": {
+            "x": -30.67,
+            "y": 17.34,
+            "z": -34.3
+          },
+          "kind": "point",
+          "color": "#ffd9a0",
+          "intensity": 30,
+          "range": 8,
+          "castShadow": true,
+          "staticShadow": true
+        }
+      ],
+      "prefabInstances": [],
+      "triggerVolumes": [
+        {
+          "id": "vol_5a1c0e02",
+          "label": "Stairwell lights area",
+          "position": {
+            "x": -30.85,
+            "y": -1,
+            "z": -30
+          },
+          "size": {
+            "x": 8.4,
+            "y": 21,
+            "z": 14.2
+          },
+          "zoneId": "demo",
+          "scripts": [
+            {
+              "id": "script_5a1c0e03",
+              "label": "Stairwell lights on",
+              "zoneId": "demo",
+              "enabled": true,
+              "trigger": {
+                "type": "on_player_enter",
+                "targetId": "vol_5a1c0e02"
+              },
+              "conditions": [],
+              "actions": [
+                {
+                  "type": "light_on",
+                  "targetId": "light_5a1c0e01"
+                },
+                {
+                  "type": "light_on",
+                  "targetId": "light_71ec1352"
+                },
+                {
+                  "type": "light_on",
+                  "targetId": "light_7f04c056"
+                },
+                {
+                  "type": "light_on",
+                  "targetId": "light_0adeb658"
+                }
+              ],
+              "oneShot": false
+            },
+            {
+              "id": "script_5a1c0e04",
+              "label": "Stairwell lights off",
+              "zoneId": "demo",
+              "enabled": true,
+              "trigger": {
+                "type": "on_player_exit",
+                "targetId": "vol_5a1c0e02"
+              },
+              "conditions": [],
+              "actions": [
+                {
+                  "type": "light_off",
+                  "targetId": "light_5a1c0e01"
+                },
+                {
+                  "type": "light_off",
+                  "targetId": "light_71ec1352"
+                },
+                {
+                  "type": "light_off",
+                  "targetId": "light_7f04c056"
+                },
+                {
+                  "type": "light_off",
+                  "targetId": "light_0adeb658"
+                }
+              ],
+              "oneShot": false
+            }
+          ],
+          "editorTint": {
+            "color": "#e8c14b",
+            "opacity": 0.03
+          }
+        }
+      ]
     }
   ],
   "transitions": [],
