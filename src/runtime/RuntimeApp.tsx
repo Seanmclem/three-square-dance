@@ -26,6 +26,7 @@ import { FpsCounter } from "@/ui/FpsCounter";
 import { FadeOverlay, type FadeRequest } from "@/preview/FadeOverlay";
 import { FlashOverlay, type FlashRequest } from "@/preview/FlashOverlay";
 import { detectDesktop, isDesktopDev } from "@/shared/desktopApi";
+import { startPerfReporter } from "@/dev/perfReporter";
 import { loadManifest, type LoadedManifest } from "./manifest";
 import { SceneRouter } from "./SceneRouter";
 import { ScenePreloader } from "./ScenePreloader";
@@ -289,6 +290,9 @@ export default function RuntimeApp() {
       await Promise.all([physicsWorld.init(), materialsReady, skyboxesReady, detectDesktop()]);
       if (!active) return;
       if (!devGlobalsInstalled && isDesktopDev()) installDevGlobals(); // dev shell serves prod dist
+      // The play window's frame timing, logged beside the editor's (page "/runtime.html"):
+      // dev shell only (published games and packaged builds don't report).
+      if (isDesktopDev()) startPerfReporter();
 
       if (loaded) {
         // Boot doesn't wait on the model/decal/audio/graphics registries, but the
