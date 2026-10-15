@@ -8,13 +8,13 @@
     "uvVersion": 1,
     "editorCamera": {
       "focus": {
-        "x": 1.1593410654931242,
+        "x": 8.142289593214155,
         "y": 10.580493145796058,
-        "z": 0.7699632432541124
+        "z": 1.741421595192288
       },
-      "radius": 19.849540618062058,
-      "phi": 1.0657963267949024,
-      "theta": 24.864749999908394
+      "radius": 20.961476652996407,
+      "phi": 0.8207963267948979,
+      "theta": 25.054749999908502
     }
   },
   "world": {
@@ -48,7 +48,12 @@
         "max": 3
       }
     },
-    "audio": {},
+    "audio": {
+      "music": {
+        "loop": true,
+        "soundId": "ievan_polkka_softer_true_seamless_loop_100bpm_q3"
+      }
+    },
     "defaultSpawn": {
       "position": {
         "x": -3.1543352768428194,
@@ -1643,798 +1648,6 @@
           }
         },
         {
-          "id": "obj_58e335fc",
-          "label": "Tile 0,0",
-          "assetId": "platform_grass_corner_round",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 9.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": -90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_0"
-          }
-        },
-        {
-          "id": "obj_2ef4018c",
-          "label": "Tile 0,1",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 11.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": -90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_1"
-          }
-        },
-        {
-          "id": "obj_d752c63e",
-          "label": "Tile 0,2",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 13.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": -90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_2"
-          }
-        },
-        {
-          "id": "obj_3f02aebd",
-          "label": "Tile 0,3",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 15.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": -90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_3"
-          }
-        },
-        {
-          "id": "obj_eade1f82",
-          "label": "Tile 0,4",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 17.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": -90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_4"
-          }
-        },
-        {
-          "id": "obj_ecefa6a7",
-          "label": "Tile 0,5",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 19.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": -90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_5"
-          }
-        },
-        {
-          "id": "obj_cb88dc06",
-          "label": "Tile 0,6",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 21.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": -90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_6"
-          }
-        },
-        {
-          "id": "obj_1b124b42",
-          "label": "Tile 0,7",
-          "assetId": "platform_grass_corner_round",
-          "position": {
-            "x": -5.016147329837904,
-            "y": 8.485157602884057,
-            "z": 23.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_0_7"
-          }
-        },
-        {
-          "id": "obj_a963a5f8",
-          "label": "Tile 1,0",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 9.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 180,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_0"
-          }
-        },
-        {
-          "id": "obj_e1aa97dc",
-          "label": "Tile 1,1",
-          "assetId": "platform_grass_center",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 11.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_1"
-          }
-        },
-        {
-          "id": "obj_3a001f7a",
-          "label": "Tile 1,2",
-          "assetId": "platform_grass_center",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 13.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_2"
-          }
-        },
-        {
-          "id": "obj_edeaa42b",
-          "label": "Tile 1,3",
-          "assetId": "platform_grass_center",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 15.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_3"
-          }
-        },
-        {
-          "id": "obj_6a6b9c0f",
-          "label": "Tile 1,4",
-          "assetId": "platform_grass_center",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 17.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_4"
-          }
-        },
-        {
-          "id": "obj_1b5dae2d",
-          "label": "Tile 1,5",
-          "assetId": "platform_grass_center",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 19.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_5"
-          }
-        },
-        {
-          "id": "obj_5c3e78e2",
-          "label": "Tile 1,6",
-          "assetId": "platform_grass_center",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 21.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_6"
-          }
-        },
-        {
-          "id": "obj_a61e3183",
-          "label": "Tile 1,7",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -3.016147329837904,
-            "y": 8.485157602884057,
-            "z": 23.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_1_7"
-          }
-        },
-        {
-          "id": "obj_a3bcb2c7",
-          "label": "Tile 2,0",
-          "assetId": "platform_grass_corner_round",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 9.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 180,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_0"
-          }
-        },
-        {
-          "id": "obj_b3e3f752",
-          "label": "Tile 2,1",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 11.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_1"
-          }
-        },
-        {
-          "id": "obj_188fbd81",
-          "label": "Tile 2,2",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 13.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_2"
-          }
-        },
-        {
-          "id": "obj_aee63f7f",
-          "label": "Tile 2,3",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 15.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_3"
-          }
-        },
-        {
-          "id": "obj_be9a2cf1",
-          "label": "Tile 2,4",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 17.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_4"
-          }
-        },
-        {
-          "id": "obj_63652ab4",
-          "label": "Tile 2,5",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 19.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_5"
-          }
-        },
-        {
-          "id": "obj_f89ab737",
-          "label": "Tile 2,6",
-          "assetId": "platform_grass_side",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 21.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_6"
-          }
-        },
-        {
-          "id": "obj_1ab14fc4",
-          "label": "Tile 2,7",
-          "assetId": "platform_grass_corner_round",
-          "position": {
-            "x": -1.0161473298379038,
-            "y": 8.485157602884057,
-            "z": 23.748931619537714
-          },
-          "rotation": {
-            "x": 0,
-            "y": 90,
-            "z": 0
-          },
-          "scale": {
-            "x": 1,
-            "y": 1,
-            "z": 1
-          },
-          "floor": 0,
-          "properties": {
-            "interactable": false,
-            "npcSpawn": false,
-            "lootTableId": null,
-            "triggerEventId": null
-          },
-          "zoneId": "demo",
-          "prefab": {
-            "prefabId": "pfb_a15c07b6",
-            "instanceId": "pfi_f0681341",
-            "memberKey": "tile_2_7"
-          }
-        },
-        {
           "id": "obj_ef28451e",
           "assetId": "coin",
           "position": {
@@ -3414,6 +2627,3339 @@
             "instanceId": "pfi_427566ad",
             "memberKey": "tile_6_4"
           }
+        },
+        {
+          "id": "obj_58e335fc",
+          "label": "Tile 0,0",
+          "assetId": "platform_grass_corner",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 8.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_0"
+          }
+        },
+        {
+          "id": "obj_2ef4018c",
+          "label": "Tile 0,1",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 10.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_1"
+          }
+        },
+        {
+          "id": "obj_d752c63e",
+          "label": "Tile 0,2",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 12.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_2"
+          }
+        },
+        {
+          "id": "obj_3f02aebd",
+          "label": "Tile 0,3",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 14.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_3"
+          }
+        },
+        {
+          "id": "obj_eade1f82",
+          "label": "Tile 0,4",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 16.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_4"
+          }
+        },
+        {
+          "id": "obj_ecefa6a7",
+          "label": "Tile 0,5",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 18.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_5"
+          }
+        },
+        {
+          "id": "obj_cb88dc06",
+          "label": "Tile 0,6",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 20.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_6"
+          }
+        },
+        {
+          "id": "obj_1b124b42",
+          "label": "Tile 0,7",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 22.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_7"
+          }
+        },
+        {
+          "id": "obj_5617e19a",
+          "label": "Tile 0,8",
+          "assetId": "platform_grass_corner",
+          "position": {
+            "x": -5.016147329837904,
+            "y": 8.485157602884057,
+            "z": 24.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_0_8"
+          }
+        },
+        {
+          "id": "obj_a963a5f8",
+          "label": "Tile 1,0",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 8.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_0"
+          }
+        },
+        {
+          "id": "obj_e1aa97dc",
+          "label": "Tile 1,1",
+          "assetId": "platform_grass_center",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 10.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_1"
+          }
+        },
+        {
+          "id": "obj_3a001f7a",
+          "label": "Tile 1,2",
+          "assetId": "platform_grass_center",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 12.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_2"
+          }
+        },
+        {
+          "id": "obj_edeaa42b",
+          "label": "Tile 1,3",
+          "assetId": "platform_grass_center",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 14.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_3"
+          }
+        },
+        {
+          "id": "obj_6a6b9c0f",
+          "label": "Tile 1,4",
+          "assetId": "platform_grass_center",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 16.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_4"
+          }
+        },
+        {
+          "id": "obj_1b5dae2d",
+          "label": "Tile 1,5",
+          "assetId": "platform_grass_center",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 18.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_5"
+          }
+        },
+        {
+          "id": "obj_5c3e78e2",
+          "label": "Tile 1,6",
+          "assetId": "platform_grass_center",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 20.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_6"
+          }
+        },
+        {
+          "id": "obj_a61e3183",
+          "label": "Tile 1,7",
+          "assetId": "platform_grass_center",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 22.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_7"
+          }
+        },
+        {
+          "id": "obj_1d55cbd4",
+          "label": "Tile 1,8",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -3.016147329837904,
+            "y": 8.485157602884057,
+            "z": 24.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_1_8"
+          }
+        },
+        {
+          "id": "obj_a3bcb2c7",
+          "label": "Tile 2,0",
+          "assetId": "platform_grass_corner",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 8.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_0"
+          }
+        },
+        {
+          "id": "obj_b3e3f752",
+          "label": "Tile 2,1",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 10.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_1"
+          }
+        },
+        {
+          "id": "obj_188fbd81",
+          "label": "Tile 2,2",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 12.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_2"
+          }
+        },
+        {
+          "id": "obj_aee63f7f",
+          "label": "Tile 2,3",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 14.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_3"
+          }
+        },
+        {
+          "id": "obj_be9a2cf1",
+          "label": "Tile 2,4",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 16.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_4"
+          }
+        },
+        {
+          "id": "obj_63652ab4",
+          "label": "Tile 2,5",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 18.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_5"
+          }
+        },
+        {
+          "id": "obj_f89ab737",
+          "label": "Tile 2,6",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 20.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_6"
+          }
+        },
+        {
+          "id": "obj_1ab14fc4",
+          "label": "Tile 2,7",
+          "assetId": "platform_grass_side",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 22.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_7"
+          }
+        },
+        {
+          "id": "obj_4552cc3c",
+          "label": "Tile 2,8",
+          "assetId": "platform_grass_corner",
+          "position": {
+            "x": -1.0161473298379038,
+            "y": 8.485157602884057,
+            "z": 24.540206736001785
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_f0681341",
+            "memberKey": "tile_2_8"
+          }
+        },
+        {
+          "id": "obj_f24748bc",
+          "label": "Tile 1,1",
+          "assetId": "platform_grass_corner_round2_tall",
+          "position": {
+            "x": -12,
+            "y": 15.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_1"
+          }
+        },
+        {
+          "id": "obj_03ab7402",
+          "label": "Tile 1,2",
+          "assetId": "platform_grass_corner_round2_tall",
+          "position": {
+            "x": -12,
+            "y": 15.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_2"
+          }
+        },
+        {
+          "id": "obj_78413b5f",
+          "label": "Tile 2,1",
+          "assetId": "platform_grass_corner_round2_tall",
+          "position": {
+            "x": -10,
+            "y": 15.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_1"
+          }
+        },
+        {
+          "id": "obj_c1037cf6",
+          "label": "Tile 2,2",
+          "assetId": "platform_grass_corner_round2_tall",
+          "position": {
+            "x": -10,
+            "y": 15.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_2"
+          }
+        },
+        {
+          "id": "obj_4326e3c6",
+          "label": "Tile 1,1 L1",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -12,
+            "y": 13.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_1_L1"
+          }
+        },
+        {
+          "id": "obj_749affaf",
+          "label": "Tile 1,2 L1",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -12,
+            "y": 13.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_2_L1"
+          }
+        },
+        {
+          "id": "obj_66628cac",
+          "label": "Tile 2,1 L1",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -10,
+            "y": 13.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_1_L1"
+          }
+        },
+        {
+          "id": "obj_43f96d72",
+          "label": "Tile 2,2 L1",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -10,
+            "y": 13.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_2_L1"
+          }
+        },
+        {
+          "id": "obj_30394fea",
+          "label": "Tile 1,1 L2",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -12,
+            "y": 11.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_1_L2"
+          }
+        },
+        {
+          "id": "obj_d911e485",
+          "label": "Tile 1,2 L2",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -12,
+            "y": 11.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_2_L2"
+          }
+        },
+        {
+          "id": "obj_5fa08f3a",
+          "label": "Tile 2,1 L2",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -10,
+            "y": 11.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_1_L2"
+          }
+        },
+        {
+          "id": "obj_12792937",
+          "label": "Tile 2,2 L2",
+          "assetId": "platform_grass_corner_round2_center_tall",
+          "position": {
+            "x": -10,
+            "y": 11.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_2_L2"
+          }
+        },
+        {
+          "id": "obj_d5078837",
+          "label": "Tile 1,1 L3",
+          "assetId": "platform_grass_corner_round2_bottom_tall",
+          "position": {
+            "x": -12,
+            "y": 9.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_1_L3"
+          }
+        },
+        {
+          "id": "obj_0cf4b89b",
+          "label": "Tile 1,2 L3",
+          "assetId": "platform_grass_corner_round2_bottom_tall",
+          "position": {
+            "x": -12,
+            "y": 9.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_1_2_L3"
+          }
+        },
+        {
+          "id": "obj_e99b8dd9",
+          "label": "Tile 2,1 L3",
+          "assetId": "platform_grass_corner_round2_bottom_tall",
+          "position": {
+            "x": -10,
+            "y": 9.121638941649953,
+            "z": -3.548189869319773
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_1_L3"
+          }
+        },
+        {
+          "id": "obj_6fb2e22a",
+          "label": "Tile 2,2 L3",
+          "assetId": "platform_grass_corner_round2_bottom_tall",
+          "position": {
+            "x": -10,
+            "y": 9.121638941649953,
+            "z": -1.5481898693197729
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_e81cad64",
+            "memberKey": "tile_2_2_L3"
+          }
+        },
+        {
+          "id": "obj_e6084d81",
+          "label": "Tile 0,0",
+          "assetId": "platform_grass_corner_round",
+          "position": {
+            "x": -10.476369953956679,
+            "y": 10.184368651011004,
+            "z": 1.7988419031645222
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_a5a5e03b",
+            "memberKey": "tile_0_0"
+          }
+        },
+        {
+          "id": "obj_17dc8d56",
+          "label": "Tile 0,1",
+          "assetId": "platform_grass_corner_round",
+          "position": {
+            "x": -10.476369953956679,
+            "y": 10.184368651011004,
+            "z": 3.798841903164522
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_a5a5e03b",
+            "memberKey": "tile_0_1"
+          }
+        },
+        {
+          "id": "obj_aaaf408f",
+          "label": "Tile 1,0",
+          "assetId": "platform_grass_corner_round",
+          "position": {
+            "x": -8.476369953956679,
+            "y": 10.184368651011004,
+            "z": 1.7988419031645222
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_a5a5e03b",
+            "memberKey": "tile_1_0"
+          }
+        },
+        {
+          "id": "obj_9c1b5a36",
+          "label": "Tile 1,1",
+          "assetId": "platform_grass_corner_round",
+          "position": {
+            "x": -8.476369953956679,
+            "y": 10.184368651011004,
+            "z": 3.798841903164522
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_a5a5e03b",
+            "memberKey": "tile_1_1"
+          }
+        },
+        {
+          "id": "obj_5790f444",
+          "label": "Tile 0,0",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -7.472886304211427,
+            "y": 11.800224355411844,
+            "z": 1.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_0_0"
+          }
+        },
+        {
+          "id": "obj_de8256bc",
+          "label": "Tile 0,1",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -7.472886304211427,
+            "y": 11.800224355411844,
+            "z": 3.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_0_1"
+          }
+        },
+        {
+          "id": "obj_9b87766f",
+          "label": "Tile 1,0",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -5.472886304211427,
+            "y": 11.800224355411844,
+            "z": 1.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_1_0"
+          }
+        },
+        {
+          "id": "obj_68ffe9d8",
+          "label": "Tile 1,1",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -5.472886304211427,
+            "y": 11.800224355411844,
+            "z": 3.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_1_1"
+          }
+        },
+        {
+          "id": "obj_668b16f7",
+          "label": "Tile 0,0 L1",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -7.472886304211427,
+            "y": 9.800224355411844,
+            "z": 1.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_0_0_L1"
+          }
+        },
+        {
+          "id": "obj_0cedcfc4",
+          "label": "Tile 0,1 L1",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -7.472886304211427,
+            "y": 9.800224355411844,
+            "z": 3.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_0_1_L1"
+          }
+        },
+        {
+          "id": "obj_1e55859b",
+          "label": "Tile 1,0 L1",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -5.472886304211427,
+            "y": 9.800224355411844,
+            "z": 1.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_1_0_L1"
+          }
+        },
+        {
+          "id": "obj_97b90c1e",
+          "label": "Tile 1,1 L1",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -5.472886304211427,
+            "y": 9.800224355411844,
+            "z": 3.1128048957956747
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_50dec22a",
+            "memberKey": "tile_1_1_L1"
+          }
+        },
+        {
+          "id": "obj_0dde1249",
+          "label": "Tile 0,0",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -8.009099576195544,
+            "y": 13.800500656000056,
+            "z": -0.8282092382558992
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_0_0"
+          }
+        },
+        {
+          "id": "obj_facd31b1",
+          "label": "Tile 0,1",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -8.009099576195544,
+            "y": 13.800500656000056,
+            "z": 1.1717907617441008
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_0_1"
+          }
+        },
+        {
+          "id": "obj_8b92a5ed",
+          "label": "Tile 1,0",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -6.009099576195544,
+            "y": 13.800500656000056,
+            "z": -0.8282092382558992
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_1_0"
+          }
+        },
+        {
+          "id": "obj_4159f5f6",
+          "label": "Tile 1,1",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": -6.009099576195544,
+            "y": 13.800500656000056,
+            "z": 1.1717907617441008
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_1_1"
+          }
+        },
+        {
+          "id": "obj_bcdd47a2",
+          "label": "Tile 0,0 L1",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": -8.009099576195544,
+            "y": 11.800500656000056,
+            "z": -0.8282092382558992
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_0_0_L1"
+          }
+        },
+        {
+          "id": "obj_d90a679d",
+          "label": "Tile 0,1 L1",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": -8.009099576195544,
+            "y": 11.800500656000056,
+            "z": 1.1717907617441008
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_0_1_L1"
+          }
+        },
+        {
+          "id": "obj_c0c0fb61",
+          "label": "Tile 1,0 L1",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": -6.009099576195544,
+            "y": 11.800500656000056,
+            "z": -0.8282092382558992
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_1_0_L1"
+          }
+        },
+        {
+          "id": "obj_68328e3d",
+          "label": "Tile 1,1 L1",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": -6.009099576195544,
+            "y": 11.800500656000056,
+            "z": 1.1717907617441008
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_1_1_L1"
+          }
+        },
+        {
+          "id": "obj_6a921654",
+          "label": "Tile 0,0 L2",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -8.009099576195544,
+            "y": 9.800500656000056,
+            "z": -0.8282092382558992
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_0_0_L2"
+          }
+        },
+        {
+          "id": "obj_a8a203c1",
+          "label": "Tile 0,1 L2",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -8.009099576195544,
+            "y": 9.800500656000056,
+            "z": 1.1717907617441008
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_0_1_L2"
+          }
+        },
+        {
+          "id": "obj_3819b71e",
+          "label": "Tile 1,0 L2",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -6.009099576195544,
+            "y": 9.800500656000056,
+            "z": -0.8282092382558992
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_1_0_L2"
+          }
+        },
+        {
+          "id": "obj_8420c9dc",
+          "label": "Tile 1,1 L2",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": -6.009099576195544,
+            "y": 9.800500656000056,
+            "z": 1.1717907617441008
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_7fe6b838",
+            "memberKey": "tile_1_1_L2"
+          }
+        },
+        {
+          "id": "obj_bd26ec7b",
+          "label": "Tile 0,0",
+          "assetId": "platform_grass_corner_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 15.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_0"
+          }
+        },
+        {
+          "id": "obj_6ab064f5",
+          "label": "Tile 0,1",
+          "assetId": "platform_grass_side_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 15.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_1"
+          }
+        },
+        {
+          "id": "obj_bdc67912",
+          "label": "Tile 0,2",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 15.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_2"
+          }
+        },
+        {
+          "id": "obj_8bd0311b",
+          "label": "Tile 1,0",
+          "assetId": "platform_grass_side_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 15.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_0"
+          }
+        },
+        {
+          "id": "obj_38b4b862",
+          "label": "Tile 1,1",
+          "assetId": "platform_grass_center_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 15.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_1"
+          }
+        },
+        {
+          "id": "obj_785ad3ad",
+          "label": "Tile 1,2",
+          "assetId": "platform_grass_side_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 15.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_2"
+          }
+        },
+        {
+          "id": "obj_bb5eec30",
+          "label": "Tile 2,0",
+          "assetId": "platform_grass_corner_round_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 15.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_0"
+          }
+        },
+        {
+          "id": "obj_1d8e1f82",
+          "label": "Tile 2,1",
+          "assetId": "platform_grass_side_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 15.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_1"
+          }
+        },
+        {
+          "id": "obj_51a53766",
+          "label": "Tile 2,2",
+          "assetId": "platform_grass_corner_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 15.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_2"
+          }
+        },
+        {
+          "id": "obj_b8e7fc2e",
+          "label": "Tile 0,0 L1",
+          "assetId": "platform_grass_corner_center_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 13.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_0_L1"
+          }
+        },
+        {
+          "id": "obj_700096a4",
+          "label": "Tile 0,1 L1",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 13.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_1_L1"
+          }
+        },
+        {
+          "id": "obj_d1b66340",
+          "label": "Tile 0,2 L1",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 13.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_2_L1"
+          }
+        },
+        {
+          "id": "obj_f9802238",
+          "label": "Tile 1,0 L1",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 13.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_0_L1"
+          }
+        },
+        {
+          "id": "obj_10127bd3",
+          "label": "Tile 1,2 L1",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 13.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_2_L1"
+          }
+        },
+        {
+          "id": "obj_2fc30d76",
+          "label": "Tile 2,0 L1",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 13.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_0_L1"
+          }
+        },
+        {
+          "id": "obj_e81cd78a",
+          "label": "Tile 2,1 L1",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 13.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_1_L1"
+          }
+        },
+        {
+          "id": "obj_2d7f0293",
+          "label": "Tile 2,2 L1",
+          "assetId": "platform_grass_corner_center_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 13.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_2_L1"
+          }
+        },
+        {
+          "id": "obj_e84dd30d",
+          "label": "Tile 0,0 L2",
+          "assetId": "platform_grass_corner_center_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 11.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_0_L2"
+          }
+        },
+        {
+          "id": "obj_dc688cf4",
+          "label": "Tile 0,1 L2",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 11.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_1_L2"
+          }
+        },
+        {
+          "id": "obj_4917c3f5",
+          "label": "Tile 0,2 L2",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 11.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_2_L2"
+          }
+        },
+        {
+          "id": "obj_7897e5de",
+          "label": "Tile 1,0 L2",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 11.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_0_L2"
+          }
+        },
+        {
+          "id": "obj_9cb01da9",
+          "label": "Tile 1,2 L2",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 11.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_2_L2"
+          }
+        },
+        {
+          "id": "obj_2fe50564",
+          "label": "Tile 2,0 L2",
+          "assetId": "platform_grass_corner_round_center_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 11.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_0_L2"
+          }
+        },
+        {
+          "id": "obj_ae8dd86f",
+          "label": "Tile 2,1 L2",
+          "assetId": "platform_grass_side_center_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 11.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_1_L2"
+          }
+        },
+        {
+          "id": "obj_cf3610b4",
+          "label": "Tile 2,2 L2",
+          "assetId": "platform_grass_corner_center_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 11.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_2_L2"
+          }
+        },
+        {
+          "id": "obj_e815cf58",
+          "label": "Tile 0,0 L3",
+          "assetId": "platform_grass_corner_bottom_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 9.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_0_L3"
+          }
+        },
+        {
+          "id": "obj_3d28ac7d",
+          "label": "Tile 0,1 L3",
+          "assetId": "platform_grass_side_bottom_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 9.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": -90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_1_L3"
+          }
+        },
+        {
+          "id": "obj_547564f7",
+          "label": "Tile 0,2 L3",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": 4.323405382319358,
+            "y": 9.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_0_2_L3"
+          }
+        },
+        {
+          "id": "obj_466ca93d",
+          "label": "Tile 1,0 L3",
+          "assetId": "platform_grass_side_bottom_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 9.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_0_L3"
+          }
+        },
+        {
+          "id": "obj_4658806b",
+          "label": "Tile 1,1 L3",
+          "assetId": "platform_grass_bottom_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 9.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_1_L3"
+          }
+        },
+        {
+          "id": "obj_85f13292",
+          "label": "Tile 1,2 L3",
+          "assetId": "platform_grass_side_bottom_tall",
+          "position": {
+            "x": 6.323405382319358,
+            "y": 9.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_1_2_L3"
+          }
+        },
+        {
+          "id": "obj_13405503",
+          "label": "Tile 2,0 L3",
+          "assetId": "platform_grass_corner_round_bottom_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 9.093425538915595,
+            "z": -4
+          },
+          "rotation": {
+            "x": 0,
+            "y": 180,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_0_L3"
+          }
+        },
+        {
+          "id": "obj_8f9d67aa",
+          "label": "Tile 2,1 L3",
+          "assetId": "platform_grass_side_bottom_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 9.093425538915595,
+            "z": -2
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_1_L3"
+          }
+        },
+        {
+          "id": "obj_3e16a05d",
+          "label": "Tile 2,2 L3",
+          "assetId": "platform_grass_corner_bottom_tall",
+          "position": {
+            "x": 8.323405382319358,
+            "y": 9.093425538915595,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 90,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "floor": 0,
+          "properties": {
+            "interactable": false,
+            "npcSpawn": false,
+            "lootTableId": null,
+            "triggerEventId": null
+          },
+          "zoneId": "demo",
+          "prefab": {
+            "prefabId": "pfb_a15c07b6",
+            "instanceId": "pfi_bd181329",
+            "memberKey": "tile_2_2_L3"
+          }
         }
       ],
       "prefabInstances": [
@@ -3533,19 +6079,19 @@
           "version": 1,
           "variables": {
             "width": 3,
-            "depth": 8,
+            "depth": 9,
             "height": 1,
             "tileSet": "grass",
-            "roundFrontLeft": true,
-            "roundFrontRight": true,
-            "roundBackRight": true,
-            "roundBackLeft": true
+            "roundFrontLeft": false,
+            "roundFrontRight": false,
+            "roundBackRight": false,
+            "roundBackLeft": false
           },
           "origin": {
             "position": {
               "x": -3.016147329837904,
               "y": 8.485157602884057,
-              "z": 16.748931619537714
+              "z": 16.540206736001785
             },
             "rotationY": 0
           }
@@ -3612,6 +6158,126 @@
               "x": -3,
               "y": 8.493319389609413,
               "z": 1.2329135605335484
+            },
+            "rotationY": 0
+          }
+        },
+        {
+          "id": "pfi_e81cad64",
+          "prefabId": "pfb_a15c07b6",
+          "version": 1,
+          "variables": {
+            "width": 4,
+            "depth": 4,
+            "height": 4,
+            "tileSet": "grass",
+            "roundFrontLeft": true,
+            "roundFrontRight": true,
+            "roundBackRight": true,
+            "roundBackLeft": true,
+            "cornerRadius": 4
+          },
+          "origin": {
+            "position": {
+              "x": -11,
+              "y": 15.121638941649953,
+              "z": -2.548189869319773
+            },
+            "rotationY": 0
+          }
+        },
+        {
+          "id": "pfi_a5a5e03b",
+          "prefabId": "pfb_a15c07b6",
+          "version": 1,
+          "variables": {
+            "width": 2,
+            "depth": 2,
+            "height": 1,
+            "tileSet": "grass",
+            "roundFrontLeft": true,
+            "roundFrontRight": true,
+            "roundBackRight": true,
+            "roundBackLeft": true,
+            "cornerRadius": 4
+          },
+          "origin": {
+            "position": {
+              "x": -9.476369953956679,
+              "y": 10.184368651011004,
+              "z": 2.798841903164522
+            },
+            "rotationY": 0
+          }
+        },
+        {
+          "id": "pfi_50dec22a",
+          "prefabId": "pfb_a15c07b6",
+          "version": 1,
+          "variables": {
+            "width": 2,
+            "depth": 2,
+            "height": 2,
+            "tileSet": "grass",
+            "roundFrontLeft": true,
+            "roundFrontRight": true,
+            "roundBackRight": true,
+            "roundBackLeft": true,
+            "cornerRadius": 1
+          },
+          "origin": {
+            "position": {
+              "x": -6.472886304211427,
+              "y": 11.800224355411844,
+              "z": 2.1128048957956747
+            },
+            "rotationY": 0
+          }
+        },
+        {
+          "id": "pfi_7fe6b838",
+          "prefabId": "pfb_a15c07b6",
+          "version": 1,
+          "variables": {
+            "width": 2,
+            "depth": 2,
+            "height": 3,
+            "tileSet": "grass",
+            "roundFrontLeft": true,
+            "roundFrontRight": true,
+            "roundBackRight": true,
+            "roundBackLeft": true,
+            "cornerRadius": 1
+          },
+          "origin": {
+            "position": {
+              "x": -7.009099576195544,
+              "y": 13.800500656000056,
+              "z": 0.1717907617441008
+            },
+            "rotationY": 0
+          }
+        },
+        {
+          "id": "pfi_bd181329",
+          "prefabId": "pfb_a15c07b6",
+          "version": 1,
+          "variables": {
+            "width": 3,
+            "depth": 3,
+            "height": 4,
+            "tileSet": "grass",
+            "roundFrontLeft": true,
+            "roundFrontRight": false,
+            "roundBackRight": true,
+            "roundBackLeft": false,
+            "cornerRadius": 1
+          },
+          "origin": {
+            "position": {
+              "x": 6.323405382319358,
+              "y": 15.093425538915595,
+              "z": -2
             },
             "rotationY": 0
           }
@@ -3864,368 +6530,6 @@
         }
       ],
       "shapes": [
-        {
-          "id": "shape_79226199",
-          "kind": "box",
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "material": "concrete_01",
-          "floorLevel": 0,
-          "position": {
-            "x": 0.47690576743260626,
-            "y": 9.887348924495795,
-            "z": 2.251169184164617
-          },
-          "width": 3,
-          "depth": 2.5,
-          "height": 2,
-          "taperX": 1,
-          "taperZ": 1,
-          "shearX": 0,
-          "shearZ": 0,
-          "mesh": {
-            "vertices": [
-              {
-                "x": 1.5,
-                "y": 0,
-                "z": 1.25
-              },
-              {
-                "x": -1.5,
-                "y": 0,
-                "z": -1.25
-              },
-              {
-                "x": 1.5,
-                "y": 2,
-                "z": 1.25
-              },
-              {
-                "x": -1.5,
-                "y": 2,
-                "z": 1.25
-              },
-              {
-                "x": -1.5,
-                "y": 0,
-                "z": 1.25
-              },
-              {
-                "x": -1.5,
-                "y": 2,
-                "z": -1.25
-              },
-              {
-                "x": 0.75,
-                "y": 0.75,
-                "z": 1.25
-              },
-              {
-                "x": 0.75,
-                "y": 1.75,
-                "z": 1.25
-              },
-              {
-                "x": -1,
-                "y": 1.75,
-                "z": 1.25
-              },
-              {
-                "x": -0.75,
-                "y": 0.75,
-                "z": 1.25
-              },
-              {
-                "x": -1,
-                "y": 1,
-                "z": 1.25
-              },
-              {
-                "x": 0.75,
-                "y": 0.75,
-                "z": 0.75
-              },
-              {
-                "x": 0.75,
-                "y": 1.75,
-                "z": 0.75
-              },
-              {
-                "x": -1,
-                "y": 1.75,
-                "z": 0.75
-              },
-              {
-                "x": -1,
-                "y": 1,
-                "z": 0.75
-              },
-              {
-                "x": -0.75,
-                "y": 0.75,
-                "z": 0.75
-              },
-              {
-                "x": 1.5,
-                "y": 0,
-                "z": -0.34
-              },
-              {
-                "x": 1.469,
-                "y": 0,
-                "z": -0.5755
-              },
-              {
-                "x": 1.3781,
-                "y": 0,
-                "z": -0.795
-              },
-              {
-                "x": 1.2335,
-                "y": 0,
-                "z": -0.9835
-              },
-              {
-                "x": 1.045,
-                "y": 0,
-                "z": -1.1281
-              },
-              {
-                "x": 0.8255,
-                "y": 0,
-                "z": -1.219
-              },
-              {
-                "x": 0.59,
-                "y": 0,
-                "z": -1.25
-              },
-              {
-                "x": 1.5,
-                "y": 2,
-                "z": -0.34
-              },
-              {
-                "x": 1.469,
-                "y": 2,
-                "z": -0.5755
-              },
-              {
-                "x": 1.3781,
-                "y": 2,
-                "z": -0.795
-              },
-              {
-                "x": 1.2335,
-                "y": 2,
-                "z": -0.9835
-              },
-              {
-                "x": 1.045,
-                "y": 2,
-                "z": -1.1281
-              },
-              {
-                "x": 0.8255,
-                "y": 2,
-                "z": -1.219
-              },
-              {
-                "x": 0.59,
-                "y": 2,
-                "z": -1.25
-              }
-            ],
-            "faces": [
-              {
-                "verts": [
-                  1,
-                  22,
-                  21,
-                  20,
-                  19,
-                  18,
-                  17,
-                  16,
-                  0,
-                  4
-                ]
-              },
-              {
-                "verts": [
-                  0,
-                  16,
-                  23,
-                  2
-                ]
-              },
-              {
-                "verts": [
-                  11,
-                  12,
-                  13,
-                  14,
-                  15
-                ]
-              },
-              {
-                "verts": [
-                  29,
-                  22,
-                  1,
-                  5
-                ]
-              },
-              {
-                "verts": [
-                  3,
-                  2,
-                  23,
-                  24,
-                  25,
-                  26,
-                  27,
-                  28,
-                  29,
-                  5
-                ]
-              },
-              {
-                "verts": [
-                  4,
-                  3,
-                  5,
-                  1
-                ]
-              },
-              {
-                "verts": [
-                  0,
-                  2,
-                  7,
-                  6
-                ]
-              },
-              {
-                "verts": [
-                  2,
-                  3,
-                  8,
-                  7
-                ]
-              },
-              {
-                "verts": [
-                  3,
-                  4,
-                  9,
-                  10,
-                  8
-                ]
-              },
-              {
-                "verts": [
-                  4,
-                  0,
-                  6,
-                  9
-                ]
-              },
-              {
-                "verts": [
-                  6,
-                  7,
-                  12,
-                  11
-                ]
-              },
-              {
-                "verts": [
-                  7,
-                  8,
-                  13,
-                  12
-                ]
-              },
-              {
-                "verts": [
-                  8,
-                  10,
-                  14,
-                  13
-                ]
-              },
-              {
-                "verts": [
-                  10,
-                  9,
-                  15,
-                  14
-                ]
-              },
-              {
-                "verts": [
-                  9,
-                  6,
-                  11,
-                  15
-                ]
-              },
-              {
-                "verts": [
-                  23,
-                  16,
-                  17,
-                  24
-                ]
-              },
-              {
-                "verts": [
-                  24,
-                  17,
-                  18,
-                  25
-                ]
-              },
-              {
-                "verts": [
-                  25,
-                  18,
-                  19,
-                  26
-                ]
-              },
-              {
-                "verts": [
-                  26,
-                  19,
-                  20,
-                  27
-                ]
-              },
-              {
-                "verts": [
-                  27,
-                  20,
-                  21,
-                  28
-                ]
-              },
-              {
-                "verts": [
-                  28,
-                  21,
-                  22,
-                  29
-                ]
-              }
-            ]
-          },
-          "label": "my_custom_cube"
-        },
         {
           "id": "claude_p80_cyl",
           "label": "claude_p80_cyl",
@@ -4786,403 +7090,6 @@
           }
         },
         {
-          "id": "shape_5c52262a",
-          "kind": "box",
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "material": "concrete_01",
-          "floorLevel": 0,
-          "position": {
-            "x": -4,
-            "y": 9.48927569129856,
-            "z": 4.25
-          },
-          "width": 3,
-          "depth": 2.5,
-          "height": 2,
-          "taperX": 1,
-          "taperZ": 1,
-          "shearX": 0,
-          "shearZ": 0,
-          "mesh": {
-            "vertices": [
-              {
-                "x": 1.5,
-                "y": 0,
-                "z": -1
-              },
-              {
-                "x": 1.5,
-                "y": 0,
-                "z": -1.25
-              },
-              {
-                "x": 1.5,
-                "y": 2,
-                "z": -1
-              },
-              {
-                "x": -1.5,
-                "y": 2,
-                "z": 1.25
-              },
-              {
-                "x": 1.5,
-                "y": 2,
-                "z": -1.25
-              },
-              {
-                "x": -1.5,
-                "y": 0,
-                "z": 1.25
-              },
-              {
-                "x": -1.25,
-                "y": 2,
-                "z": 1.25
-              },
-              {
-                "x": -1.25,
-                "y": 0,
-                "z": 1.25
-              },
-              {
-                "x": -1.25,
-                "y": 0,
-                "z": -0.09
-              },
-              {
-                "x": -1.219,
-                "y": 0,
-                "z": -0.3255
-              },
-              {
-                "x": -1.1281,
-                "y": 0,
-                "z": -0.545
-              },
-              {
-                "x": -0.9835,
-                "y": 0,
-                "z": -0.7335
-              },
-              {
-                "x": -0.795,
-                "y": 0,
-                "z": -0.8781
-              },
-              {
-                "x": -0.5755,
-                "y": 0,
-                "z": -0.969
-              },
-              {
-                "x": -0.34,
-                "y": 0,
-                "z": -1
-              },
-              {
-                "x": -1.25,
-                "y": 2,
-                "z": -0.09
-              },
-              {
-                "x": -1.219,
-                "y": 2,
-                "z": -0.3255
-              },
-              {
-                "x": -1.1281,
-                "y": 2,
-                "z": -0.545
-              },
-              {
-                "x": -0.9835,
-                "y": 2,
-                "z": -0.7335
-              },
-              {
-                "x": -0.795,
-                "y": 2,
-                "z": -0.8781
-              },
-              {
-                "x": -0.5755,
-                "y": 2,
-                "z": -0.969
-              },
-              {
-                "x": -0.34,
-                "y": 2,
-                "z": -1
-              },
-              {
-                "x": -0.59,
-                "y": 0,
-                "z": -1.25
-              },
-              {
-                "x": -0.8255,
-                "y": 0,
-                "z": -1.219
-              },
-              {
-                "x": -1.045,
-                "y": 0,
-                "z": -1.1281
-              },
-              {
-                "x": -1.2335,
-                "y": 0,
-                "z": -0.9835
-              },
-              {
-                "x": -1.3781,
-                "y": 0,
-                "z": -0.795
-              },
-              {
-                "x": -1.469,
-                "y": 0,
-                "z": -0.5755
-              },
-              {
-                "x": -1.5,
-                "y": 0,
-                "z": -0.34
-              },
-              {
-                "x": -0.59,
-                "y": 2,
-                "z": -1.25
-              },
-              {
-                "x": -0.8255,
-                "y": 2,
-                "z": -1.219
-              },
-              {
-                "x": -1.045,
-                "y": 2,
-                "z": -1.1281
-              },
-              {
-                "x": -1.2335,
-                "y": 2,
-                "z": -0.9835
-              },
-              {
-                "x": -1.3781,
-                "y": 2,
-                "z": -0.795
-              },
-              {
-                "x": -1.469,
-                "y": 2,
-                "z": -0.5755
-              },
-              {
-                "x": -1.5,
-                "y": 2,
-                "z": -0.34
-              }
-            ],
-            "faces": [
-              {
-                "verts": [
-                  28,
-                  27,
-                  26,
-                  25,
-                  24,
-                  23,
-                  22,
-                  1,
-                  0,
-                  14,
-                  13,
-                  12,
-                  11,
-                  10,
-                  9,
-                  8,
-                  7,
-                  5
-                ]
-              },
-              {
-                "verts": [
-                  0,
-                  1,
-                  4,
-                  2
-                ]
-              },
-              {
-                "verts": [
-                  15,
-                  6,
-                  7,
-                  8
-                ]
-              },
-              {
-                "verts": [
-                  4,
-                  1,
-                  22,
-                  29
-                ]
-              },
-              {
-                "verts": [
-                  3,
-                  6,
-                  15,
-                  16,
-                  17,
-                  18,
-                  19,
-                  20,
-                  21,
-                  2,
-                  4,
-                  29,
-                  30,
-                  31,
-                  32,
-                  33,
-                  34,
-                  35
-                ]
-              },
-              {
-                "verts": [
-                  5,
-                  3,
-                  35,
-                  28
-                ]
-              },
-              {
-                "verts": [
-                  6,
-                  3,
-                  5,
-                  7
-                ]
-              },
-              {
-                "verts": [
-                  14,
-                  0,
-                  2,
-                  21
-                ]
-              },
-              {
-                "verts": [
-                  15,
-                  8,
-                  9,
-                  16
-                ]
-              },
-              {
-                "verts": [
-                  16,
-                  9,
-                  10,
-                  17
-                ]
-              },
-              {
-                "verts": [
-                  17,
-                  10,
-                  11,
-                  18
-                ]
-              },
-              {
-                "verts": [
-                  18,
-                  11,
-                  12,
-                  19
-                ]
-              },
-              {
-                "verts": [
-                  19,
-                  12,
-                  13,
-                  20
-                ]
-              },
-              {
-                "verts": [
-                  20,
-                  13,
-                  14,
-                  21
-                ]
-              },
-              {
-                "verts": [
-                  29,
-                  22,
-                  23,
-                  30
-                ]
-              },
-              {
-                "verts": [
-                  30,
-                  23,
-                  24,
-                  31
-                ]
-              },
-              {
-                "verts": [
-                  31,
-                  24,
-                  25,
-                  32
-                ]
-              },
-              {
-                "verts": [
-                  32,
-                  25,
-                  26,
-                  33
-                ]
-              },
-              {
-                "verts": [
-                  33,
-                  26,
-                  27,
-                  34
-                ]
-              },
-              {
-                "verts": [
-                  34,
-                  27,
-                  28,
-                  35
-                ]
-              }
-            ]
-          }
-        },
-        {
           "id": "shape_0d9d5e97",
           "kind": "box",
           "rotation": {
@@ -5193,8 +7100,8 @@
           "material": "concrete_01",
           "floorLevel": 0,
           "position": {
-            "x": -8.75,
-            "y": 10.097635491924168,
+            "x": -49.7913552463576,
+            "y": 14.235268403658162,
             "z": 2.5
           },
           "width": 3.5,
@@ -9203,163 +11110,6 @@
                   },
                   "sig": "-1.240,2.232,-1.500;-1.240,2.232,1.500;-1.290,2.500,-1.500;-1.290,2.500,1.500;0.573,2.232,-0.050;0.573,2.232,0.050;0.573,2.500,-0.050;0.573,2.500,0.050;0.599,2.232,-0.145;0.599,2.232,0.145;0.599,2.500,-0.145;0.599,2.500,0.145;0.648,2.232,-0.231;0.648,2.232,0.231;0.648,2.500,-0.231;0.648,2.500,0.231;0.719,2.232,-0.301;0.719,2.232,0.301;0.719,2.500,-0.301;0.719,2.500,0.301;0.805,2.232,-0.351;0.805,2.232,0.351;0.805,2.500,-0.351;0.805,2.500,0.351;0.900,2.232,-0.377;0.900,2.232,0.377;0.900,2.500,-0.377;0.900,2.500,0.377;1.000,2.232,-0.377;1.000,2.232,0.377;1.000,2.500,-0.377;1.000,2.500,0.377;1.095,2.232,-0.351;1.095,2.232,0.351;1.095,2.500,-0.351;1.095,2.500,0.351;1.181,2.232,-0.301;1.181,2.232,0.301;1.181,2.500,-0.301;1.181,2.500,0.301;1.252,2.232,-0.231;1.252,2.232,0.231;1.252,2.500,-0.231;1.252,2.500,0.231;1.301,2.232,-0.145;1.301,2.232,0.145;1.301,2.500,-0.145;1.301,2.500,0.145;1.327,2.232,-0.050;1.327,2.232,0.050;1.327,2.500,-0.050;1.327,2.500,0.050;1.500,2.232,-1.500;1.500,2.232,1.500;1.500,2.500,-1.500;1.500,2.500,1.500;1.565,2.232,-1.492;1.565,2.232,1.492;1.565,2.500,-1.492;1.565,2.500,1.492;1.625,2.232,-1.466;1.625,2.232,1.466;1.625,2.500,-1.466;1.625,2.500,1.466;1.677,2.232,-1.427;1.677,2.232,1.427;1.677,2.500,-1.427;1.677,2.500,1.427;1.716,2.232,-1.375;1.716,2.232,1.375;1.716,2.500,-1.375;1.716,2.500,1.375;1.742,2.232,-1.315;1.742,2.232,1.315;1.742,2.500,-1.315;1.742,2.500,1.315;1.750,2.232,-1.250;1.750,2.232,1.250;1.750,2.500,-1.250;1.750,2.500,1.250"
                 }
-              }
-            ]
-          }
-        },
-        {
-          "id": "shape_de9e460e",
-          "kind": "box",
-          "rotation": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          },
-          "material": "concrete_01",
-          "floorLevel": 0,
-          "position": {
-            "x": -2.75,
-            "y": 9.48927569129856,
-            "z": -5
-          },
-          "width": 3.5,
-          "depth": 3,
-          "height": 2,
-          "taperX": 1,
-          "taperZ": 1,
-          "shearX": 0,
-          "shearZ": 0,
-          "mesh": {
-            "vertices": [
-              {
-                "x": -1.75,
-                "y": 2,
-                "z": -1.5
-              },
-              {
-                "x": 1.75,
-                "y": 0,
-                "z": -1.5
-              },
-              {
-                "x": -1.75,
-                "y": 0,
-                "z": -1.5
-              },
-              {
-                "x": 1.75,
-                "y": 0,
-                "z": 3
-              },
-              {
-                "x": 1.75,
-                "y": 2,
-                "z": 3
-              },
-              {
-                "x": -1.75,
-                "y": 2,
-                "z": 1.5
-              },
-              {
-                "x": 1.75,
-                "y": 2,
-                "z": -1.5
-              },
-              {
-                "x": -1.75,
-                "y": 0,
-                "z": 1.5
-              },
-              {
-                "x": 0,
-                "y": 2,
-                "z": 1.5
-              },
-              {
-                "x": 0,
-                "y": 0,
-                "z": 1.5
-              },
-              {
-                "x": 0,
-                "y": 0,
-                "z": 3
-              },
-              {
-                "x": 0,
-                "y": 2,
-                "z": 3
-              }
-            ],
-            "faces": [
-              {
-                "verts": [
-                  1,
-                  2,
-                  0,
-                  6
-                ]
-              },
-              {
-                "verts": [
-                  2,
-                  1,
-                  3,
-                  10,
-                  9,
-                  7
-                ]
-              },
-              {
-                "verts": [
-                  3,
-                  1,
-                  6,
-                  4
-                ]
-              },
-              {
-                "verts": [
-                  5,
-                  8,
-                  11,
-                  4,
-                  6,
-                  0
-                ]
-              },
-              {
-                "verts": [
-                  5,
-                  0,
-                  2,
-                  7
-                ]
-              },
-              {
-                "verts": [
-                  10,
-                  3,
-                  4,
-                  11
-                ]
-              },
-              {
-                "verts": [
-                  8,
-                  5,
-                  7,
-                  9
-                ]
-              },
-              {
-                "verts": [
-                  8,
-                  9,
-                  10,
-                  11
-                ]
               }
             ]
           }
