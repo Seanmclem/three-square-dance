@@ -25,6 +25,7 @@ import type { EventBus } from "@/core/EventBus";
 import { MaterialCategoryPills, orderedMaterialCategories, materialSwatchUrl } from "@/ui/materialCategories";
 import { HelpTooltip } from "@/ui/HelpTooltip";
 import { ControlsPage } from "@/ui/ControlsPage";
+import { GraphicsPage, graphicsSummary } from "@/ui/GraphicsPage";
 import { gameKbm } from "@/input/gameControls";
 import { CreditsModal } from "@/ui/CreditsModal";
 import { GENERATORS } from "@/prefab/generators";
@@ -227,7 +228,7 @@ function LevelStepper({ value, onChange }: { value: number; onChange: (n: number
 
 type ScreenId = "geo" | "mat" | "brush-view" | "open" | "seg" | "vert" | "animations" | "colliders" | "motion" | "lights" | "sound" | "audio"
   | "audio-mixer" | "audio-music" | "audio-ambient" | "audio-character" | "scripts" | "ai"
-  | "spawn-movement" | "spawn-camera" | "spawn-character" | "spawn-feel" | "spawn-sounds" | "spawn-controls" | "controls" | "actions";
+  | "spawn-movement" | "spawn-camera" | "spawn-character" | "spawn-feel" | "spawn-sounds" | "spawn-controls" | "controls" | "graphics" | "actions";
 
 const SCREEN_LABELS: Record<ScreenId, string> = {
   geo: "Geometry", mat: "Material", "brush-view": "Brush View", open: "Openings", seg: "Segments", vert: "Vertices",
@@ -238,6 +239,7 @@ const SCREEN_LABELS: Record<ScreenId, string> = {
   "spawn-movement": "Movement", "spawn-camera": "Camera", "spawn-character": "Character",
   "spawn-sounds": "Character Sounds", "spawn-controls": "Controls", "spawn-feel": "Feel",
   controls: "Controls",
+  graphics: "Graphics",
   actions: "Actions",
 };
 
@@ -267,6 +269,7 @@ const SCREEN_SUBTITLES: Record<ScreenId, string> = {
   "spawn-feel": "SQUASH · LEAN · ROLL · SKID",
   "spawn-controls": "MOVED TO THE MAIN MENU",
   controls: "KEYS · GAMEPAD · TOUCH",
+  graphics: "QUALITY · FRAME RATE",
   actions: "BUILD · ORGANIZE · DELETE",
 };
 
@@ -408,6 +411,7 @@ function summaryFor(s: ScreenId, selected: SelectedObjectPayload, materialList: 
     case "spawn-sounds":
     case "spawn-controls":
     case "controls":
+    case "graphics":
     case "actions":
       return "";   // non-object screens — never listed for a selected object (spawn rows build their own summaries)
   }
@@ -547,6 +551,8 @@ interface PropertiesPanelProps {
   onCreatePrefab?:          (refs: SelectedRef[]) => void;
   gameInput?:               GameConfig["input"];                          // v4.79.78 per-game interact binding
   onGameInputChange?:       (input: GameConfig["input"]) => void;
+  gameGraphics?:            GameConfig["graphics"];                       // Phase 91: quality + frame cap while playing
+  onGameGraphicsChange?:    (graphics: GameConfig["graphics"]) => void;
   onAddPressPrompt?:        (target: { id: string; zoneId: string; kind: "volume" | "object" }) => void;   // v4.79.68 press-prompt wizard
   onPrefabVariablesChange?: (vars: Record<string, PrefabVarValue>) => void;
   onPrefabOriginChange?:    (origin: { position: Vec3; rotationY: number }) => void;
@@ -589,6 +595,8 @@ export function PropertiesPanel({
   onCreatePrefab,
   gameInput,
   onGameInputChange,
+  gameGraphics,
+  onGameGraphicsChange,
   onAddPressPrompt,
   showPerfCounter, onTogglePerfCounter, showJumpStats, onToggleJumpStats, showCrosshair, onToggleCrosshair,
   showGridFloor, onToggleGridFloor,
@@ -769,7 +777,7 @@ export function PropertiesPanel({
             </button>
           )}
         </div>
-        {(selected || currentScreen === "lights" || currentScreen?.startsWith("audio") || currentScreen === "controls") && (
+        {(selected || currentScreen === "lights" || currentScreen?.startsWith("audio") || currentScreen === "controls" || currentScreen === "graphics") && (
           <div style={{ padding: "0 16px 10px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               {canRename && editingLabel ? (
@@ -932,6 +940,9 @@ export function PropertiesPanel({
               moveNames={(() => { const ch = uiCharacters().find(c => c.id === gamePlayerSettings?.characterId);
                 return ch ? Object.keys(ch.moves).filter(m => ch.moves[m]?.clip) : ["attack", "hit", "talk"]; })()} />
               : <div style={{ padding: 16, color: "#98a2b8", fontSize: 11 }}>Open a game to set its controls.</div>
+          ) : currentScreen === "graphics" ? (
+            onGameGraphicsChange ? <GraphicsPage graphics={gameGraphics} onChange={onGameGraphicsChange} />
+              : <div style={{ padding: 16, color: "#c2cadb", fontSize: 11 }}>Open a game to set its graphics.</div>
           ) : currentScreen === "audio" ? (
             <AudioMenuSection audio={worldAudio} playerSettings={playerSettings} onOpen={push} />
           ) : currentScreen === "audio-mixer" ? (
@@ -956,6 +967,7 @@ export function PropertiesPanel({
               lightCount={zoneLights.length} onOpenLights={() => push("lights")}
               onOpenAudio={() => push("audio")}
               onOpenControls={() => push("controls")}
+              gameGraphics={gameGraphics} onOpenGraphics={onGameGraphicsChange ? () => push("graphics") : undefined}
               showPerfCounter={showPerfCounter} onTogglePerfCounter={onTogglePerfCounter}
               showJumpStats={showJumpStats} onToggleJumpStats={onToggleJumpStats}
               showCrosshair={showCrosshair} onToggleCrosshair={onToggleCrosshair}
@@ -9154,8 +9166,10 @@ function controlsSummary(input: GameConfig["input"]): string {
 
 function ToolView({ activeTool, onShowCredits, lightCount = 0, onOpenLights, onOpenAudio, onOpenControls,
   showPerfCounter, onTogglePerfCounter, showJumpStats, onToggleJumpStats, showCrosshair, onToggleCrosshair,
-  showGridFloor, onToggleGridFloor, gameInput, onGameInputChange }: {
+  showGridFloor, onToggleGridFloor, gameInput, onGameInputChange, gameGraphics, onOpenGraphics }: {
   gameInput?:         GameConfig["input"];
+  gameGraphics?:      GameConfig["graphics"];
+  onOpenGraphics?:    () => void;
   onGameInputChange?: (input: GameConfig["input"]) => void;
   activeTool: ToolId;
   onShowCredits?: () => void;
@@ -9204,6 +9218,10 @@ function ToolView({ activeTool, onShowCredits, lightCount = 0, onOpenLights, onO
           summary={controlsSummary(gameInput)}
           onPress={onOpenControls}
         />
+      )}
+      {/* Phase 91: quality + frame cap while playing. */}
+      {activeTool === "select" && onOpenGraphics && (
+        <CategoryRow label="Graphics" summary={graphicsSummary(gameGraphics)} onPress={onOpenGraphics} />
       )}
       {/* Home for global editor settings/links — grows over time; credits first. */}
       {activeTool === "select" && onShowCredits && (

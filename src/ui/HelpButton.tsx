@@ -22,6 +22,11 @@ const CONTROLS_GUIDE: DocGuide = {
   src: "/docs/controls.html",
 };
 
+const GRAPHICS_GUIDE: DocGuide = {
+  title: "Graphics guide",
+  src: "/docs/graphics.html",
+};
+
 const CHARACTERS_GUIDE: DocGuide = {
   title: "Characters guide",
   src: "/docs/characters.html",
@@ -91,6 +96,15 @@ const SECTIONS: ShortcutSection[] = [
       { keys: ["Controls"],           action: "Every action's keys, gamepad and touch buttons; click a chip to change it; EDIT for a tab per device" },
       { keys: ["+ ADD BUTTON"],       action: "A button of your own (Fire, Aim …): keys per device, press or hold, play a move or aim with no script" },
       { keys: ["Scripts"],            action: "Trigger: when the player presses / releases / holds a button" },
+    ],
+  },
+  {
+    label: "GRAPHICS  (main menu, nothing selected)",
+    guide: GRAPHICS_GUIDE,
+    rows: [
+      { keys: ["QUALITY"],    action: "AUTO lowers sharpness and shadow detail while frames run late, and raises them when there's room; HIGH / LOW fix it" },
+      { keys: ["FRAME RATE"], action: "SCREEN, or a steady 60 or 30 while playing (editing is never capped)" },
+      { keys: ["Pause menu"], action: "Players can pick their own, saved on their device (unless you turn that off)" },
     ],
   },
   {

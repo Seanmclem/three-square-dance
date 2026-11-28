@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics Guide</title>
+<!--
+  In-app HTML guide (see public/docs/README.md). Self-contained: inline CSS.
+  Opened from the editor's ? menu (GRAPHICS section). Keep it current with the
+  Graphics page (Phase 91 onward).
+-->
+<style>
+  :root { --bg: #1c1c1e; --panel: #26272b; --line: #3a3f4a; --text: #dde3f0; --text-quiet: #c2cadb; --accent: #80aaff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 44px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .meta { color: var(--text-quiet); font-size: 13px; margin-bottom: 24px; }
+  a { color: var(--accent); }
+  nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; font-size: 14px; }
+  nav.toc ol { margin: 4px 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--text-quiet); font-weight: 600; background: var(--panel); }
+  kbd, code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: #33353b; border: 1px solid #454a55; border-radius: 4px; padding: 1px 5px; color: var(--text); }
+  :target { scroll-margin-top: 20px; animation: help-flash 2.4s ease-out; border-radius: 4px; }
+  @keyframes help-flash { 0%, 30% { background: rgba(128,170,255,0.28); } 100% { background: transparent; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Graphics Guide</h1>
+<div class="meta">Quality and frame rate while your game is played, and what players can change · editor v4.131 · 2026-10-15</div>
+
+<nav class="toc"><ol>
+  <li><a href="#where">Where it is</a></li>
+  <li><a href="#quality">Quality: Auto, High, Low</a></li>
+  <li><a href="#rate">Frame rate: Screen, 60, 30</a></li>
+  <li><a href="#players">What players can change</a></li>
+  <li><a href="#check">Seeing what it's doing</a></li>
+</ol></nav>
+
+<h2 id="where">Where it is</h2>
+<p>Click empty space so nothing is selected; the right-hand panel shows the main menu. <b>Graphics</b> sits under Controls, with a summary such as "auto · screen rate". It's saved in the game (game.json), so every level uses it. It applies while the game is played: Play in the editor, the play window and exported games. Editing always draws at full quality and full speed.</p>
+
+<h2 id="quality">Quality: Auto, High, Low</h2>
+<p><b>AUTO</b> (the default) watches how evenly frames arrive. When frames keep running late (a big window on a laptop, a heavy level, a busy computer) it draws fewer pixels and smaller shadow maps, one step at a time, and goes back up after about ten smooth seconds. It never goes back up to a step that struggled in the last 30 seconds, so it doesn't flicker between two.</p>
+<table>
+  <tr><th>Step</th><th>Sharpness</th><th>Shadows</th></tr>
+  <tr><td>0 (full)</td><td>Retina sharp (up to 2 pixels per point)</td><td>Full detail</td></tr>
+  <tr><td>1</td><td>Up to 1.5</td><td>Full detail</td></tr>
+  <tr><td>2</td><td>1.25</td><td>Half the detail</td></tr>
+  <tr><td>3 (lightest)</td><td>1</td><td>Half the detail</td></tr>
+</table>
+<p>One slow frame, like a level loading, doesn't change anything; nor does a steady slower rate (a laptop on battery saver often runs everything at a steady 30, which is even and feels fine). <b>HIGH</b> always draws step 0; <b>LOW</b> always draws step 3.</p>
+
+<h2 id="rate">Frame rate: Screen, 60, 30</h2>
+<p><b>SCREEN</b> draws as fast as the screen refreshes. On a 120 Hz screen that can wander between 70 and 120, which feels rougher than a steady lower rate. <b>60</b> and <b>30</b> hold a steady rate instead (every second or fourth refresh on a 120 Hz screen). The game runs at the same speed either way: a capped frame just covers more time. 30 also saves battery.</p>
+
+<h2 id="players">What players can change</h2>
+<p>With <b>Players can change these in the pause menu</b> on (the default), the pause menu has a <b>GRAPHICS</b> section with the same two rows. A player's choice is saved on their own device for this game, takes effect at once and wins over yours; <b>USE THE GAME'S GRAPHICS</b> undoes it. Turn the switch off and everyone plays with your settings.</p>
+
+<h2 id="check">Seeing what it's doing</h2>
+<p>The FPS counter in Play (top left) counts the frames actually drawn and adds a tag when the cap or Auto is doing something: <code>60 CAP</code>, <code>Q2</code> (step 2). In the desktop app, the perf log (<code>.worldbuilder/perf-report.jsonl</code>) records <code>quality</code> and <code>cap</code> beside the frame rate.</p>
+</main>
+</body>
+</html>

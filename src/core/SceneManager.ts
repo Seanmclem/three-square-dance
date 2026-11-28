@@ -5,6 +5,7 @@ import { ViewHelper } from "three/addons/helpers/ViewHelper.js";
 import { EditorCamera } from "@/editor/EditorCamera";
 import { assetManager } from "@/core/AssetManager";
 import type { EventBus } from "@/core/EventBus";
+import { FrameGovernor } from "@/core/FrameGovernor";
 import { DEFAULT_BRUSH_BACKGROUND, type BrushViewBackground, type MeshUserData } from "@/types";
 
 type UpdateCallback = (dt: number) => void;
@@ -34,6 +35,8 @@ export class SceneManager {
   private _disposed         = false;
   private _previewCamera:   THREE.PerspectiveCamera | null = null;
   private readonly _onResize: () => void;
+  /** Phase 91: frame cap + automatic quality while playing (a no-op while editing). */
+  public readonly frames: FrameGovernor;
 
   // Phase 28 — occlusion-test cull view: hide world meshes outside this camera's
   // frustum for the render, restore right after. All scratch preallocated.
@@ -127,6 +130,7 @@ export class SceneManager {
     window.addEventListener("resize", this._onResize);
     this._handleResize();
 
+    this.frames = new FrameGovernor(this.renderer, this.scene, this._onResize);
     this._clock = new THREE.Clock();
     this._raf = requestAnimationFrame(this._loopBound);
   }
@@ -460,7 +464,7 @@ export class SceneManager {
       cam.getWorldDirection(s.fwd);
       s.center.copy(cam.position).addScaledVector(s.fwd, SHADOW_AHEAD);
     }
-    const texel = (SHADOW_HALF * 2) / SHADOW_MAP_SIZE;
+    const texel = (SHADOW_HALF * 2) / sun.shadow.mapSize.x;   // Phase 91: automatic quality may halve the map
     const lx = Math.round(s.center.dot(s.x) / texel) * texel;
     const ly = Math.round(s.center.dot(s.y) / texel) * texel;
     const lz = s.center.dot(s.z);
@@ -471,7 +475,11 @@ export class SceneManager {
 
   private _loop(): void {
     if (this._disposed) return;
+    const now = performance.now();
+    // Capped and not due yet: skip this refresh; dt keeps accumulating on the clock.
+    if (!this.frames.due(now)) { this._raf = requestAnimationFrame(this._loopBound); return; }
     const dt = this._clock.getDelta();
+    this.frames.frame(dt * 1000, now);
     if (!this._previewCamera) this.editorCamera?.update(dt);
     this._updateCallbacks.forEach(cb => cb(dt));
     this._updateSunShadow();

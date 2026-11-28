@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { FrameGovernor } from "@/core/FrameGovernor";
 
 /**
  * Tiny always-on perf readout (top-left of the canvas). Shows average FPS AND the
@@ -12,16 +13,18 @@ import { useEffect, useState } from "react";
  * budget gauge. Baselines for known-good small levels are in PROFILING.md §8.
  *
  * Runs its own rAF loop, `pointerEvents: none` so it never blocks the viewport.
+ * Phase 91: FPS counts frames actually drawn (a frame cap skips screen refreshes), and a
+ * tag shows the cap and the automatic-quality level when either is in force ("60 CAP · Q2").
  */
 export function FpsCounter({ getInfo }: {
   /** Returns the renderer's per-frame render stats, or null before the scene exists. */
-  getInfo?: () => { calls: number; triangles: number } | null;
+  getInfo?: () => { calls: number; triangles: number; frames?: FrameGovernor } | null;
 }) {
-  const [stats, setStats] = useState({ fps: 0, worstMs: 0, calls: 0, tris: 0 });
+  const [stats, setStats] = useState({ fps: 0, worstMs: 0, calls: 0, tris: 0, tag: "" });
 
   useEffect(() => {
     let raf = 0, frames = 0, worst = 0;
-    let windowStart = performance.now(), lastFrame = windowStart;
+    let windowStart = performance.now(), lastFrame = windowStart, lastDrawn = -1;
     const loop = () => {
       const now = performance.now();
       const dt = now - lastFrame;
@@ -30,8 +33,12 @@ export function FpsCounter({ getInfo }: {
       if (dt > worst) worst = dt;                 // longest frame this window
       if (now - windowStart >= 500) {
         const info = getInfo?.() ?? null;
+        const g = info?.frames;
+        const drawn = g && lastDrawn >= 0 ? g.drawn - lastDrawn : frames;
+        lastDrawn = g?.drawn ?? -1;
         setStats({
-          fps: Math.round((frames * 1000) / (now - windowStart)),
+          tag: g ? [g.cap ? `${g.cap} CAP` : "", g.level ? `Q${g.level}` : ""].filter(Boolean).join(" · ") : "",
+          fps: Math.round((drawn * 1000) / (now - windowStart)),
           worstMs: Math.round(worst),
           calls: info?.calls ?? 0,
           tris: info?.triangles ?? 0,
@@ -59,6 +66,7 @@ export function FpsCounter({ getInfo }: {
       display: "flex", gap: 8,
     }}>
       <span style={{ color: fpsColor }}>{stats.fps} FPS</span>
+      {stats.tag && <span style={{ color: "#c2cadb" }} title="frame cap · automatic quality level (0 = full, 3 = lightest)">{stats.tag}</span>}
       <span style={{ color: worstColor }} title="worst single frame in the last 0.5s">{stats.worstMs}ms&#9662;</span>
       <span style={{ color: callColor }} title="draw calls / triangles last frame">{stats.calls}dc·{trisLabel}</span>
     </div>

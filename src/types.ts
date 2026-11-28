@@ -594,6 +594,7 @@ export interface BusEvents {
                              does?: { type: "move"; move: string } | { type: "aim" } | null };
   /** Phase 89: the player changed their own controls (pause menu); the session re-reads them. */
   "input:player-controls": Record<string, never>;
+  "graphics:changed":      Record<string, never>;   // Phase 91: game or player graphics settings changed
   "object:aim":            { id: string; on: boolean };
   // Phase 86: play a MOVE on a placed object / character (play move action).
   "object:play-move":      { id: string; move: string; loop?: boolean; hold?: boolean; stop?: boolean };
@@ -1666,6 +1667,8 @@ export interface GameConfig {
   // v4.79.78 — per-game default for the interact control (dev-authored; a
   // device/player override still wins; prompts use the {interact} token).
   input?: import("@/input/gameControls").GameInputConfig;   // Phase 89: the game's controls (was interact only)
+  /** Phase 91: quality + frame cap while playing; players may override in the pause menu. */
+  graphics?: import("@/core/FrameGovernor").GameGraphics;
 }
 
 /** @deprecated legacy linear dialogue — migrated to DialogueTreeDef on load. */

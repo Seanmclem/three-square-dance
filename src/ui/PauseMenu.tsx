@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { EventBus } from "@/core/EventBus";
 import type { AudioMix } from "@/types";
 import { prettyKey } from "@/input/bindings";
+import { effectiveGraphics, loadPlayerGraphics, savePlayerGraphics, type GameGraphics, type GraphicsSettings } from "@/core/FrameGovernor";
+import { GraphicsRows } from "@/ui/GraphicsPage";
 import { ACTION_NAMES, gameFeel, gameKbm, loadPlayerControls, savePlayerControls, type GameInputConfig, type KbmAction, type PlayerControls } from "@/input/gameControls";
 
 const ITEMS = ["Resume", "Exit"] as const;
@@ -24,6 +26,8 @@ interface Props {
   /** Phase 89: the game's controls (and its id, which keys the player's own changes). */
   game?:    GameInputConfig;
   gameId?:  string;
+  /** Phase 91: the game's graphics (quality, frame cap). */
+  graphics?: GameGraphics;
 }
 
 /**
@@ -34,7 +38,7 @@ interface Props {
  * tap) activates. Mouse/touch can also click the buttons or the backdrop
  * (backdrop = resume). Esc keeps its direct exit-preview path.
  */
-export function PauseMenu({ bus, onResume, onExit, game, gameId }: Props) {
+export function PauseMenu({ bus, onResume, onExit, game, gameId, graphics }: Props) {
   const [selected, setSelected] = useState(0);
   const [mix, setMix] = useState<AudioMix>(loadMix);
 
@@ -95,6 +99,7 @@ export function PauseMenu({ bus, onResume, onExit, game, gameId }: Props) {
         </div>
 
         {game?.playersCanChange !== false && <PlayerControlsSection bus={bus} game={game} gameId={gameId} />}
+        {graphics?.playersCanChange !== false && <PlayerGraphicsSection bus={bus} game={graphics} gameId={gameId} />}
 
         {ITEMS.map((label, i) => (
           <button
@@ -168,6 +173,27 @@ function PlayerControlsSection({ bus, game, gameId }: { bus: EventBus; game?: Ga
           <span style={{ ...S, width: 44, textAlign: "right" }}>{speed}</span>
         </div>
         {(mine.kbm && Object.keys(mine.kbm).length > 0 || mine.feel) && <button style={{ ...B, alignSelf: "flex-start" }} onClick={() => save({})}>USE THE GAME'S CONTROLS</button>}
+      </>}
+    </div>
+  );
+}
+
+/**
+ * Phase 91: a player's own QUALITY and FRAME RATE for this game (when the game allows it).
+ * Saved on this device per game; applied at once.
+ */
+function PlayerGraphicsSection({ bus, game, gameId }: { bus: EventBus; game?: GameGraphics; gameId?: string }) {
+  const [open, setOpen] = useState(false);
+  const [mine, setMine] = useState<GraphicsSettings>(() => loadPlayerGraphics(gameId));
+  const save = (next: GraphicsSettings | null) => { setMine(next ?? {}); savePlayerGraphics(gameId, next); bus.emit("graphics:changed", {}); };
+  const B: React.CSSProperties = { padding: "2px 8px", borderRadius: 4, cursor: "pointer", fontSize: 10, fontFamily: "monospace", background: "rgba(40,40,40,0.9)", border: "1px solid rgba(255,255,255,0.15)", color: "#dde3f0" };
+  const value = effectiveGraphics(game, mine);
+  return (
+    <div data-pause-graphics style={{ display: "flex", flexDirection: "column", gap: 6, padding: "2px 0 8px", borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+      <button style={{ ...B, alignSelf: "flex-start" }} onClick={() => setOpen(o => !o)}>{open ? "▾" : "▸"} GRAPHICS</button>
+      {open && <>
+        <GraphicsRows value={value} onChange={g => save({ quality: g.quality ?? "auto", frameCap: g.frameCap ?? 0 })} />
+        {(mine.quality !== undefined || mine.frameCap !== undefined) && <button style={{ ...B, alignSelf: "flex-start" }} onClick={() => save(null)}>USE THE GAME'S GRAPHICS</button>}
       </>}
     </div>
   );

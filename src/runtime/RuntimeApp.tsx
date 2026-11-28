@@ -235,7 +235,7 @@ export default function RuntimeApp() {
       devGlobalsInstalled = true;
       const g = window as unknown as Record<string, unknown>;
       // Classic globals so TESTING.md recipes work in the runtime tab too.
-      g.__scene = scene.scene; g.__camera = scene.camera; g.__renderer = scene.renderer;
+      g.__scene = scene.scene; g.__camera = scene.camera; g.__renderer = scene.renderer; g.__frames = scene.frames;
       g.__world = world; g.__zones = zones; g.__bus = bus;
       g.__scriptEngine = scriptEngine; g.__preview = preview; g.__gameState = gameState;
       g.__movers = movers;
@@ -415,6 +415,7 @@ export default function RuntimeApp() {
           bus={busRef.current}
           game={worldRef.current?.gameInput}
           gameId={worldRef.current?.gameId}
+          graphics={worldRef.current?.gameGraphics}
           onResume={() => {
             pauseOpenRef.current = false;
             setPauseOpen(false);

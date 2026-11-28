@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { effectiveGraphics, loadPlayerGraphics } from "@/core/FrameGovernor";
 import type RAPIER from "@dimforge/rapier3d-compat";
 import type { EventBus } from "@/core/EventBus";
 import type { WorldState } from "@/world/WorldState";
@@ -112,6 +113,11 @@ export class PreviewController {
       console.warn("[PreviewController] no defaultSpawn in scene — spawning at origin");
       spawnPos = new THREE.Vector3(0, 1.5, 0);
     }
+
+    // Phase 91: frame cap + automatic quality while playing (the editor is never governed).
+    const graphics = () => effectiveGraphics(this._world.gameGraphics, loadPlayerGraphics(this._world.gameId));
+    this._scene.frames.setPlaying(true, graphics());
+    this._offPause.push(this._bus.on("graphics:changed", () => this._scene.frames.setSettings(graphics())));
 
     const input = new ControlSchemeManager(this._scene.renderer.domElement, this._bus, effectiveBindings(this._world.gameInput, loadPlayerControls(this._world.gameId)));
     input.init();
@@ -265,6 +271,7 @@ export class PreviewController {
     if (!this._controller) return;
 
     document.exitPointerLock?.();
+    this._scene.frames.setPlaying(false);
 
     if (this._updateFn) {
       this._scene.offUpdate(this._updateFn);

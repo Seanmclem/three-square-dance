@@ -41,6 +41,7 @@ export class WorldState {
   gameUiElements?:  UiElementDef[];
   gameScripts?:     ScriptDef[];   // Phase 77 — game.json scripts, indexed in every scene (non-serialized, like gameItems)
   gameInput?:       import("@/types").GameConfig["input"];   // Phase 89: the game's controls (was the interact binding only)
+  gameGraphics?:    import("@/types").GameConfig["graphics"];   // Phase 91: quality + frame cap while playing
   gameId?:          string;                                  // Phase 89: keys a player's own control changes (device-local)
   // Prefab library (Phase 44) — session-only mirror of the App's library state
   // (game.json prefabs when a project is open, else the localStorage session

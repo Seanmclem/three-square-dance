@@ -461,8 +461,8 @@ export default function App() {
   // Last frame's draw calls + triangles for the FpsCounter readout (stable ref — the
   // counter samples it inside its own rAF loop, 2×/sec).
   const getRenderInfo = useCallback(() => {
-    const r = sceneRef.current?.renderer;
-    return r ? { calls: r.info.render.calls, triangles: r.info.render.triangles } : null;
+    const s = sceneRef.current;
+    return s ? { calls: s.renderer.info.render.calls, triangles: s.renderer.info.render.triangles, frames: s.frames } : null;
   }, []);
 
   useEffect(() => {
@@ -591,7 +591,7 @@ export default function App() {
       const g = window as unknown as Record<string, unknown>;
       g.__scene = scene.scene; g.__camera = scene.camera;
       g.__sceneManager = scene;   // activeRenderCamera / cullStats (Phase 28 assertions)
-      g.__renderer = scene.renderer; g.__world = world; g.__zones = zones;
+      g.__renderer = scene.renderer; g.__frames = scene.frames; g.__world = world; g.__zones = zones;
       g.__editorCamera = scene.editorCamera;
       g.__bus = bus; g.__scriptEngine = scriptEngine; g.__preview = preview;
       g.__objectPlacer = objectPlacer; g.__history = history;
@@ -785,6 +785,7 @@ export default function App() {
           world.gameUiElements  = store.game.uiElements;
           world.gameScripts     = store.game.scripts;
           world.gameInput  = store.game.input;
+          world.gameGraphics  = store.game.graphics;
           world.gameId     = store.id;
           setUiGameButtons(store.game.input);
           setWorldItems(store.game.items ?? []);
@@ -920,6 +921,7 @@ export default function App() {
               worldRef.current!.gameUiElements  = proj.store.game.uiElements;
               worldRef.current!.gameScripts     = proj.store.game.scripts;
               worldRef.current!.gameInput  = proj.store.game.input;
+              worldRef.current!.gameGraphics  = proj.store.game.graphics;
               worldRef.current!.gameId     = proj.store.id;
               setUiGameButtons(proj.store.game.input);
               const next = { ...proj, sceneId: back };
@@ -980,6 +982,7 @@ export default function App() {
       world.gameScripts     = proj.store.game.scripts;
             world.gameScripts     = proj.store.game.scripts;
             world.gameInput  = proj.store.game.input;
+            world.gameGraphics  = proj.store.game.graphics;
             world.gameId     = proj.store.id;
             setUiGameButtons(proj.store.game.input);
             // Keep proj.sceneId in lockstep with the loaded world so any save targets the right file.
@@ -1571,6 +1574,7 @@ export default function App() {
       worldRef.current.gameUiElements = undefined;
       worldRef.current.gameScripts    = undefined;
       worldRef.current.gameInput = undefined;
+      worldRef.current.gameGraphics = undefined;
       worldRef.current.gameId    = undefined;
       worldRef.current.prefabLibrary = loadSessionPrefabs();
       setPrefabs(worldRef.current.prefabLibrary);
@@ -1681,6 +1685,7 @@ export default function App() {
       worldRef.current.gameUiElements  = store.game.uiElements;
       worldRef.current.gameScripts     = store.game.scripts;
       worldRef.current.gameInput  = store.game.input;
+      worldRef.current.gameGraphics  = store.game.graphics;
       worldRef.current.gameId     = store.id;
       setUiGameButtons(store.game.input);
       worldRef.current.prefabLibrary   = store.game.prefabs;
@@ -1775,6 +1780,7 @@ export default function App() {
       world.gameUiElements  = proj.store.game.uiElements;
       world.gameScripts     = proj.store.game.scripts;
       world.gameInput  = proj.store.game.input;
+      world.gameGraphics  = proj.store.game.graphics;
       world.gameId     = proj.store.id;
       setUiGameButtons(proj.store.game.input);
       world.setGamePlayerSettings(proj.store.game.playerSettings);
@@ -3549,6 +3555,18 @@ export default function App() {
     setIsDirty(true);
   };
 
+  // Phase 91: main menu → Graphics (game.json `graphics`); a running Play picks it up live.
+  const handleGameGraphicsChange = (graphics: GameConfig["graphics"]): void => {
+    const proj = projectRef.current;
+    if (!proj) return;
+    proj.store.game.graphics = graphics;
+    void proj.store.writeGame().catch(e => console.warn("[graphics] game.json write failed:", e));
+    if (worldRef.current) worldRef.current.gameGraphics = graphics;
+    busRef.current.emit("graphics:changed", {});
+    setGameInputRev(v => v + 1);
+    setIsDirty(true);
+  };
+
   const handleUiElementsChange = (uiElements: UiElementDef[]): void => {
     const world = worldRef.current;
     const proj = projectRef.current;
@@ -4467,6 +4485,8 @@ export default function App() {
         skyboxes={skyboxes}
         gameInput={project ? projectRef.current?.store.game.input : undefined}
         onGameInputChange={project ? handleGameInputChange : undefined}
+        gameGraphics={project ? projectRef.current?.store.game.graphics : undefined}
+        onGameGraphicsChange={project ? handleGameGraphicsChange : undefined}
         onToggleGridFloor={handleToggleGridFloor}
         onObjectUpdate={handleObjectUpdate}
         onSegmentUpdate={handleSegmentUpdate}
@@ -4639,6 +4659,7 @@ export default function App() {
           bus={busRef.current}
           game={worldRef.current?.gameInput}
           gameId={worldRef.current?.gameId}
+          graphics={worldRef.current?.gameGraphics}
           onResume={() => {
             pauseOpenRef.current = false;
             setPauseOpen(false);
