@@ -1,6 +1,7 @@
 {
-  "provider": "netlify",
-  "siteId": "934a0a79-06b8-4150-809d-b7efc0092961",
-  "siteName": "platfrom-obby",
-  "url": "https://platfrom-obby.netlify.app"
+  "provider": "vercel",
+  "projectId": "prj_vPLF2JTVmBl8GHvM0uOJCq1gj4hk",
+  "projectName": "platfrom-obby",
+  "teamId": null,
+  "url": "https://platfrom-obby.vercel.app"
 }

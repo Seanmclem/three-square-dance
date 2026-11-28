@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "3d-modeling",
+  "name": "3d Modeling",
+  "version": "1.0.0",
+  "entryScene": "scene_01",
+  "scenes": {
+    "scene_01": "scenes/scene_01.json"
+  },
+  "assetsBase": "/",
+  "game": "game.json"
+}
