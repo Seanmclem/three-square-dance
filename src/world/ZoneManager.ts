@@ -24,7 +24,7 @@ import type { ObjectPlacer } from "@/preview/ObjectPlacer";
 import type { MoverSystem } from "@/world/MoverSystem";
 import type { EventBus } from "@/core/EventBus";
 import type { WorldState } from "@/world/WorldState";
-import type { FloorDef, FloorMeshDef, WallDef, ZoneDef, PlatformDef, StairDef, LadderDef, ShapeDef, WorldObject, TriggerVolume, DecalDef, LightDef, LightmapStatus } from "@/types";
+import type { FloorDef, FloorMeshDef, WallDef, ZoneDef, PlatformDef, StairDef, LadderDef, ShapeDef, WorldObject, TriggerVolume, DecalDef, LightDef, LightmapStatus, ShadowSlotStatus } from "@/types";
 import { isGameplayMode } from "@/types";
 import type RAPIER from "@dimforge/rapier3d-compat";
 
@@ -73,6 +73,12 @@ interface LightEntry {
   flickerT:    number;      // elapsed flicker clock (s)
   electricOn:  boolean;     // electric style: current on/off phase
   electricNext: number;     // electric style: clock time of the next flip
+  // Shadow budget (Phase 90 A). light.intensity = base × fade; a light (or bounce) with
+  // no shadow slot fades to 0 so it never shines through a floor unshadowed.
+  base:        number;      // intensity before the fade (authored, flicker, script on/off)
+  fade:        number;      // 0..1, the light's slot fade
+  bounceFade:  number;      // 0..1, the bounce fill's slot fade
+  fresh:       boolean;     // just built: the next assignment snaps instead of fading
 }
 
 interface ZoneEntry {
@@ -248,6 +254,16 @@ export class ZoneManager {
 
   // Authored light flicker runs only between preview:start/stop (mover precedent)
   private _flickerActive = false;
+
+  // Shadow budget (Phase 90 A): see _assignShadowSlots.
+  private _shadowDirty = true;
+  private _shadowTexLimit = 16;                 // MAX_TEXTURE_IMAGE_UNITS, set by the host
+  private readonly _shadowFocusAt = new THREE.Vector3(Infinity, 0, 0);
+  private _shadowRecheckT = 0;
+  private _shadowFading = false;
+  private _shadowSlots = 0;
+  private _shadowStatusKey = "";
+  private _shadowStatus: ShadowSlotStatus = { slots: 0, used: 0, wanted: 0, active: [], waiting: [] };
 
   // Baked lighting (Phase 90 C). Idle, and free, unless the scene has a bake.
   private readonly _lightmaps = new Lightmaps(() => this._refreshBake());
@@ -860,6 +876,7 @@ export class ZoneManager {
 
     // Free light shadow-map resources; meshes/materials go with the group traverse below.
     for (const le of entry.lightEntries.values()) { le.light.dispose(); le.bounce?.dispose(); }
+    this._shadowDirty = true;
 
     for (const id of entry.objectMeshes.keys()) {
       this._objectPlacer.remove(id);
@@ -2223,8 +2240,14 @@ export class ZoneManager {
     const le: LightEntry = {
       light, marker, def, bounce,
       scriptOff: false, flickerT: 0, electricOn: true, electricNext: 0,
+      base: def.intensity, fade: 1, bounceFade: 1, fresh: true,
     };
+    // Point / spot shadows wait for a slot from _assignShadowSlots (it runs before
+    // the next render), so a rebuilt light never pushes a frame over the GPU limit.
+    if (light.castShadow && !(light instanceof THREE.DirectionalLight)) light.castShadow = false;
+    if (bounce) bounce.castShadow = false;
     entry.lightEntries.set(def.id, le);
+    this._shadowDirty = true;
     this._placeBounce(entry, le);
     this._syncBounce(le);
   }
@@ -2239,7 +2262,13 @@ export class ZoneManager {
 
   /** Fill light's intensity follows the main light (flicker, script on/off). */
   private _syncBounce(le: LightEntry): void {
-    if (le.bounce) le.bounce.intensity = le.light.intensity * Math.min(1, le.def.bounce ?? 0);
+    if (le.bounce) le.bounce.intensity = le.light.intensity * Math.min(1, le.def.bounce ?? 0) * le.bounceFade;
+  }
+
+  /** light.intensity = base × slot fade, and the bounce follows. */
+  private _applyIntensity(le: LightEntry): void {
+    le.light.intensity = le.base * le.fade;
+    this._syncBounce(le);
   }
 
   /** Put the bounce fill where the light a fixture throws would come back from:
@@ -2323,10 +2352,10 @@ export class ZoneManager {
       if (!le) continue;
       const def = this._worldState.zones.get(zoneId)?.lights?.find(l => l.id === targetId);
       if (!def) continue;
-      const turnOn = op === "on" || (op === "toggle" && (le.scriptOff || le.light.intensity === 0));
+      const turnOn = op === "on" || (op === "toggle" && (le.scriptOff || le.base === 0));
       le.scriptOff = !turnOn;   // pauses/resumes authored flicker too
-      le.light.intensity = turnOn ? def.intensity : 0;
-      this._syncBounce(le);
+      le.base = turnOn ? def.intensity : 0;
+      this._applyIntensity(le);
       if (le.light.castShadow) {
         // Off: stop paying the per-frame shadow pass. On: resume. Static maps are
         // NOT re-poked here — geometry pokes keep them fresh even while off (see
@@ -2346,8 +2375,8 @@ export class ZoneManager {
         if (!def) continue;
         le.scriptOff = false;
         le.flickerT = 0; le.electricOn = true; le.electricNext = 0;
-        le.light.intensity = def.intensity;
-        this._syncBounce(le);
+        le.base = def.intensity;
+        this._applyIntensity(le);
         if (le.light.castShadow) {
           le.light.shadow.autoUpdate = !def.staticShadow;
           le.light.shadow.needsUpdate = true;
@@ -2374,7 +2403,7 @@ export class ZoneManager {
         if (fl.style === "flame") {
           // Layered incommensurate sines → smooth organic wobble in [0, 1]
           const n = 0.5 + 0.275 * Math.sin(t * 6.3) + 0.15 * Math.sin(t * 17.1) + 0.075 * Math.sin(t * 31.7);
-          le.light.intensity = le.def.intensity * (1 - fl.amount * n);
+          le.base = le.def.intensity * (1 - fl.amount * n);
         } else {
           // electric: hard on/off phases with random irregular durations
           if (le.flickerT >= le.electricNext) {
@@ -2384,9 +2413,9 @@ export class ZoneManager {
               : 0.04 + Math.random() * 0.3;   // dark blips
             le.electricNext = le.flickerT + dur / (fl.speed || 1);
           }
-          le.light.intensity = le.electricOn ? le.def.intensity : le.def.intensity * (1 - fl.amount);
+          le.base = le.electricOn ? le.def.intensity : le.def.intensity * (1 - fl.amount);
         }
-        this._syncBounce(le);
+        this._applyIntensity(le);
       }
     }
   }
@@ -2403,6 +2432,171 @@ export class ZoneManager {
       this._placeBounce(entry, le);   // the surfaces around it may have moved
       this._syncBounceShadow(le);
     }
+  }
+
+  // ── Shadow budget (Phase 90 A) ─────────────────────────────────────────────
+  // A lit material can read MAX_TEXTURE_IMAGE_UNITS textures (16 on the user's Mac).
+  // Its own maps, the environment map and every directional shadow come first; each
+  // shadowed point / spot light then takes one more. Over the limit the shader fails
+  // to link and three.js silently skips the mesh (the office-1 stairs, v4.129).
+  // So point / spot shadows (a bounce fill's included) compete for the slots that
+  // are left, nearest the view first. A light that loses its slot fades out over
+  // FADE_S, then gives the slot to the waiting one in the same frame: the number of
+  // shadowed lights (what three.js keys shader programs on) stays put, so a swap
+  // never recompiles. Lights without CAST SHADOWS are untouched.
+  //
+  // Cost: a distance check per frame; the sort and a scene walk (to count material
+  // textures) only when the view has moved REASSIGN_M, a light changed, or every
+  // RECHECK_S (models load late). Per-frame fades only while one is running.
+
+  /** The GPU's per-shader texture limit (renderer.capabilities.maxTextures). */
+  setShadowTextureLimit(n: number): void { this._shadowTexLimit = n; this._shadowDirty = true; }
+
+  shadowSlotStatus(): ShadowSlotStatus { return this._shadowStatus; }
+
+  /** Per frame, before render (App / RuntimeApp scene.onUpdate). `focus` = where the
+   *  view is: the editor camera's focus point, or the play camera. */
+  updateShadowSlots(dt: number, focus: THREE.Vector3): void {
+    const REASSIGN_M = 1, RECHECK_S = 2, FADE_S = 0.5;
+    this._shadowRecheckT += dt;
+    if (this._shadowDirty || this._shadowRecheckT >= RECHECK_S
+        || focus.distanceToSquared(this._shadowFocusAt) > REASSIGN_M * REASSIGN_M) {
+      this._shadowRecheckT = 0;
+      this._shadowFocusAt.copy(focus);
+      this._assignShadowSlots(focus);
+    }
+    if (this._shadowFading) this._stepShadowFades(dt / FADE_S);
+  }
+
+  /** Point / spot lights (and bounce fills) that want a shadow and are in the scene. */
+  private _shadowCasters(focus: THREE.Vector3): Array<{ le: LightEntry; bounce: boolean; d: number }> {
+    const out: Array<{ le: LightEntry; bounce: boolean; d: number }> = [];
+    for (const entry of this._loadedZones.values()) {
+      for (const le of entry.lightEntries.values()) {
+        if (!le.def.castShadow || le.def.kind === "directional" || !le.light.parent) continue;
+        const d = le.light.position.distanceTo(focus);
+        out.push({ le, bounce: false, d });
+        if (le.bounce?.parent) out.push({ le, bounce: true, d: d + 0.01 });   // just behind its own light
+      }
+    }
+    return out.sort((a, b) => a.d - b.d);
+  }
+
+  /** Slots = GPU limit − the most textures any lit material reads − directional
+   *  shadows − 1 spare (a model with more maps loading between rechecks). */
+  private _countShadowSlots(): number {
+    let maxTex = 0, dirShadows = 0;
+    const env = this._scene.environment ? 1 : 0;
+    const seen = new Set<THREE.Material>();
+    this._scene.traverseVisible(o => {
+      if (o instanceof THREE.DirectionalLight) { if (o.castShadow) dirShadows++; return; }
+      const m = (o as THREE.Mesh).material;
+      if (!m) return;
+      for (const mat of Array.isArray(m) ? m : [m]) {
+        if (seen.has(mat)) continue;
+        seen.add(mat);
+        const lit = mat instanceof THREE.MeshStandardMaterial || mat instanceof THREE.MeshLambertMaterial
+          || mat instanceof THREE.MeshPhongMaterial || mat instanceof THREE.MeshToonMaterial
+          || (mat instanceof THREE.ShaderMaterial && mat.lights);
+        if (!lit) continue;
+        let n = 0;
+        for (const v of Object.values(mat)) if (v instanceof THREE.Texture) n++;
+        if (mat instanceof THREE.ShaderMaterial)
+          for (const u of Object.values(mat.uniforms)) if (u.value instanceof THREE.Texture) n++;
+        if (mat instanceof THREE.MeshStandardMaterial && !mat.envMap) n += env;
+        if (n > maxTex) maxTex = n;
+      }
+    });
+    return Math.max(0, this._shadowTexLimit - maxTex - dirShadows - 1);
+  }
+
+  private _assignShadowSlots(focus: THREE.Vector3): void {
+    const casters = this._shadowCasters(focus);
+    const slots = casters.length ? this._countShadowSlots() : 0;
+    this._shadowSlots = slots;
+    this._shadowDirty = false;
+    const held = (c: { le: LightEntry; bounce: boolean }) => (c.bounce ? c.le.bounce! : c.le.light).castShadow;
+    // Over the limit (fewer slots after a model loaded, or lights just built): drop
+    // the farthest held shadows at once; a failed shader is worse than a pop.
+    let used = casters.filter(held).length;
+    for (let i = casters.length - 1; i >= 0 && used > slots; i--) {
+      if (!held(casters[i])) continue;
+      this._setCasterShadow(casters[i], false);
+      this._setCasterFade(casters[i], 0);
+      used--;
+    }
+    // Fresh lights snap: on with a slot if one is free and they rank inside the budget, else dark.
+    for (let i = 0; i < casters.length; i++) {
+      const c = casters[i];
+      if (!c.le.fresh) continue;
+      if (i < slots && !held(c) && used < slots) { this._setCasterShadow(c, true); used++; }
+      this._setCasterFade(c, held(c) ? 1 : 0);
+    }
+    for (const c of casters) c.le.fresh = false;
+    this._shadowFading = true;   // the fade pass settles anything left out of place
+    this._stepShadowFades(0);
+    this._emitShadowStatus(casters);
+  }
+
+  /** Fade lights toward their slot (in → 1, out → 0). A light that reaches 0 hands
+   *  its slot straight to the nearest waiting light in the budget. */
+  private _stepShadowFades(step: number): void {
+    const casters = this._shadowCasters(this._shadowFocusAt);
+    const slots = this._shadowSlots;
+    const held = (c: { le: LightEntry; bounce: boolean }) => (c.bounce ? c.le.bounce! : c.le.light).castShadow;
+    const want = (i: number) => i < slots;
+    let used = casters.filter(held).length;
+    let moving = false;
+    const waiting = () => casters.findIndex((c, i) => want(i) && !held(c));
+    // Free slots go to waiting lights first.
+    for (let w = waiting(); w >= 0 && used < slots; w = waiting()) { this._setCasterShadow(casters[w], true); used++; }
+    for (let i = 0; i < casters.length; i++) {
+      const c = casters[i];
+      const cur = c.bounce ? c.le.bounceFade : c.le.fade;
+      const target = held(c) && want(i) ? 1 : 0;
+      if (cur === target) {
+        if (target === 0 && held(c)) {   // faded out: hand the slot over
+          this._setCasterShadow(c, false);
+          const w = waiting();
+          if (w >= 0) this._setCasterShadow(casters[w], true); else used--;
+          moving = true;
+        }
+        continue;
+      }
+      this._setCasterFade(c, target > cur ? Math.min(1, cur + step) : Math.max(0, cur - step));
+      moving = true;
+    }
+    if (!moving && this._shadowFading) this._emitShadowStatus(casters);
+    this._shadowFading = moving;
+  }
+
+  private _setCasterShadow(c: { le: LightEntry; bounce: boolean }, on: boolean): void {
+    const l = c.bounce ? c.le.bounce! : c.le.light;
+    if (l.castShadow === on) return;
+    l.castShadow = on;
+    if (on) {
+      // Same state configureShadow / _setLightOp would have left it in.
+      l.shadow.autoUpdate = !c.le.def.staticShadow && !c.le.scriptOff;
+      l.shadow.needsUpdate = true;   // a Static map renders once on arrival
+    }
+  }
+
+  private _setCasterFade(c: { le: LightEntry; bounce: boolean }, f: number): void {
+    if (c.bounce) c.le.bounceFade = f; else c.le.fade = f;
+    this._applyIntensity(c.le);
+  }
+
+  private _emitShadowStatus(casters: Array<{ le: LightEntry; bounce: boolean }>): void {
+    const own = casters.filter(c => !c.bounce);
+    const active  = own.filter(c => c.le.light.castShadow).map(c => c.le.def.id);
+    const waiting = own.filter(c => !c.le.light.castShadow).map(c => c.le.def.id);
+    const used = casters.filter(c => (c.bounce ? c.le.bounce! : c.le.light).castShadow).length;
+    const status: ShadowSlotStatus = { slots: this._shadowSlots, used, wanted: casters.length, active, waiting };
+    const key = JSON.stringify(status);
+    if (key === this._shadowStatusKey) return;
+    this._shadowStatusKey = key;
+    this._shadowStatus = status;
+    this._bus.emit("shadow:slots", { status });
   }
 
   // ── Baked lighting (Phase 90 C) ───────────────────────────────────────────
@@ -2522,6 +2716,7 @@ export class ZoneManager {
       }
     });
     entry.lightEntries.delete(id);
+    this._shadowDirty = true;
   }
 
   private _buildTriggerVolumes(zoneId: string, zone: ZoneDef, group: THREE.Group): void {

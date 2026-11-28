@@ -1,7 +1,8 @@
 # Phase 90 · Natural lighting indoors
 
 > Status: **C1 + C2 SHIPPED** (v4.130.0, 2026-10-11): baked direct light with soft shadows.
-> A and B planned; C3 (bounce and sky) and the rest of C4 not built. See "What shipped" in
+> **A SHIPPED** (v4.133.0, 2026-11-28): the shadow budget, see "What shipped" in Part A.
+> B planned; C3 (bounce and sky) and the rest of C4 not built. See "What shipped" in
 > Part C.
 > Three parts, smallest first; each ships on its own: **A** a shadow budget with lights
 > near the player, **B** lighting areas (ambient that depends on where you are), **C** baked
@@ -65,6 +66,21 @@ Goal: a scene can have any number of lights, and no surface ever disappears.
   `PropertiesPanel` (status lines). Preview and published games both run it.
 
 Size: small. Fixes the disappearing-stairs failure for good.
+
+### What shipped (v4.133.0)
+
+As planned, with these choices:
+
+- **Slots** = GPU limit − the most textures any visible lit material reads − directional
+  shadows (the sun is one) − 1 spare. Recounted every 2 s as well, since models load late.
+  The 1 spare covers a model with more maps arriving between counts.
+- **Fading** keeps the shadow count steady: a displaced light fades out holding its slot,
+  then hands it over in the same frame, and the newcomer fades in. So a swap leaves one
+  light dark for about half a second. Lights just built (scene load, an edit in the
+  editor) snap instead of fading.
+- **No setting.** The count is worked out, not chosen. Open question 1 (lights without
+  shadows) is not addressed.
+- Measured cost: about 1 µs a frame when settled, about 0.1 ms per reassignment.
 
 ## 3. Part B: lighting areas (ambient that depends on location)
 

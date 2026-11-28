@@ -1,4 +1,5 @@
 import { useMemo, useCallback, useEffect, useRef, useState } from "react";
+import { Vector3 } from "three";
 import { interactDisplay } from "@/input/bindings";
 import { effectiveBindings, loadPlayerControls } from "@/input/gameControls";
 import { EventBus } from "@/core/EventBus";
@@ -117,6 +118,10 @@ export default function RuntimeApp() {
     scene.onUpdate(dt => objectPlacer.update(dt));
     scene.onUpdate(dt => zones.updateVolumeVisuals(dt));
     scene.onUpdate(dt => zones.updateLights(dt));
+    // Shadow budget (Phase 90 A): before render, so no frame goes over the GPU limit.
+    zones.setShadowTextureLimit(scene.renderer.capabilities.maxTextures);
+    const shadowFocus = new Vector3();
+    scene.onUpdate(dt => zones.updateShadowSlots(dt, scene.viewFocus(shadowFocus)));
     scene.onUpdate(dt => audio.update(dt));
 
     // Runtime game save: pose is captured through the existing

@@ -10,7 +10,7 @@ import type {
   PlatformDef, StairDef, StairRailingDef, StairUndersideMode, StairTurn, LadderDef, ZoneDef, ZoneType, PlayerSettings, LocomotionState, AssetDef, TriggerVolume, TriggerVolumeShape, TriggerVolumeVisual, CheckpointDef, StateSchema, EnemyAIDef, ScriptDef, MoverDef, LightDef,
   GroupDef, AttachedCollider, AttachedColliderShape, NodeLinks, WallNode, Vec2,
   DecalDef, DecalTexDef, ShapeDef, ShapeBrushMesh, BrushFace, WorldAudio, AudioPlaylist, PlaylistEntry, AttachedSound, AudioMix, SoundDef,
-  PrefabDef, PrefabInstanceRecord, PrefabVariableDef, PrefabVarValue, BrushViewBackground, SkyboxDef, PlayerFeel, LightmapStatus,
+  PrefabDef, PrefabInstanceRecord, PrefabVariableDef, PrefabVarValue, BrushViewBackground, SkyboxDef, PlayerFeel, LightmapStatus, ShadowSlotStatus,
 } from "@/types";
 import { DEFAULT_BRUSH_BACKGROUND, DEFAULT_BRUSH_COLOR } from "@/types";
 import { softSettings, setSoftSettings, type SoftSettings } from "@/editor/softFalloff";
@@ -517,6 +517,7 @@ interface PropertiesPanelProps {
   onSelectLight?:           (id: string) => void;
   // Baked lighting (Phase 90 C) on the Lights page.
   lightmapStatus?:          LightmapStatus | null;
+  shadowSlots?:             ShadowSlotStatus | null;   // Phase 90 A shadow budget
   bakeProgress?:            { fraction?: number; error?: string } | null;
   onBakeLighting?:          () => void;
   onClearBake?:             () => void;
@@ -588,7 +589,7 @@ export function PropertiesPanel({
   lightingOverridden, onInheritLighting, onPromoteLighting, audioMixOverridden, onInheritAudioMix, onPromoteAudioMix,
   onPlayerSettingsChange, onSpawnPositionChange,
   worldLighting, onWorldLightingChange, worldAudio, onWorldAudioChange, zoneLights = [], onSelectLight,
-  lightmapStatus, bakeProgress, onBakeLighting, onClearBake,
+  lightmapStatus, shadowSlots, bakeProgress, onBakeLighting, onClearBake,
   bus, onPreviewClip, onStopPreview, onAutoPlayChange,
   decalTextures = [], multiSelected = [], onCopy, onDuplicate, onGroupSelected, onSelectGroup, onBake, onPrintExport, defaultColliderFor, onSaveCollidersToAsset, hullPointsFor,
   prefabInfo, onEditPrefab, onSelectInstance, onPrefabVariablesChange, onPrefabOriginChange, onPrefabReexpand, onPrefabPushToPrefab, onPrefabUnlink, onPrefabDeleteInstance,
@@ -933,6 +934,7 @@ export function PropertiesPanel({
                   bakedLights={zoneLights.filter(l => l.baked && l.kind !== "directional").length}
                   onBake={onBakeLighting} onClear={onClearBake} />
               )}
+              {shadowSlots && shadowSlots.wanted > 0 && <ShadowSlotsSection status={shadowSlots} />}
               <LightListSection lights={zoneLights} onSelect={onSelectLight} />
             </>
           ) : currentScreen === "controls" ? (
@@ -1009,7 +1011,7 @@ export function PropertiesPanel({
         ) : selected.type === "checkpoint" ? (
           <CheckpointView selected={selected} onDelete={onDelete} onObjectUpdate={onObjectUpdate} />
         ) : selected.type === "light" ? (
-          <LightView selected={selected} onDelete={onDelete} onObjectUpdate={onObjectUpdate}
+          <LightView selected={selected} onDelete={onDelete} onObjectUpdate={onObjectUpdate} shadowSlots={shadowSlots ?? null}
             onCreatePrefab={onCreatePrefab && !prefabInfo
               ? () => onCreatePrefab([{ id: selected.id, type: selected.type, zoneId: selected.zoneId } as SelectedRef])
               : undefined}
@@ -7082,8 +7084,9 @@ Bounce adds a second light about 1 m out from the walls or ceiling this light si
 - 0.2 to 0.3 = a believable fill for a ceiling or wall fixture
 - 1 = as bright as the light itself (the most it goes)`;
 
-function LightView({ selected, onDelete, onObjectUpdate, onCreatePrefab, prefabSection }: {
+function LightView({ selected, onDelete, onObjectUpdate, onCreatePrefab, prefabSection, shadowSlots }: {
   selected:       SelectedObjectPayload;
+  shadowSlots:    ShadowSlotStatus | null;
   onDelete?:      () => void;
   onObjectUpdate: (changes: Partial<WorldObject>) => void;
   onCreatePrefab?: () => void;          // capture this light as a reusable prefab
@@ -7247,6 +7250,16 @@ function LightView({ selected, onDelete, onObjectUpdate, onCreatePrefab, prefabS
               ? "Shadow renders once (near-free per frame). Editing geometry refreshes it, but MOVING objects/platforms won't update this light's shadow."
               : "Shadow re-renders every frame — expensive, keep to a few per zone (watch the FPS counter). Turn on STATIC SHADOWS if nothing moves under this light."}
           </div>
+          {shadowSlots?.active.includes(light.id) && (
+            <div data-shadow-slot="active" style={{ color: "#c2cadb", fontSize: 11, fontFamily: "monospace", lineHeight: 1.5 }}>
+              Shadow: active ({shadowSlots.used} of {shadowSlots.slots} shadow slots in use)
+            </div>
+          )}
+          {shadowSlots?.waiting.includes(light.id) && (
+            <div data-shadow-slot="waiting" style={{ color: "#f0c674", fontSize: 11, fontFamily: "monospace", lineHeight: 1.5 }}>
+              Shadow: waiting. All {shadowSlots.slots} shadow slots are used by lights nearer the view, so this light fades out until you come closer.
+            </div>
+          )}
         </>
       )}
 
@@ -8508,6 +8521,26 @@ function BakedLightingSection({ status, progress, bakedLights, onBake, onClear }
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+const SHADOW_SLOTS_HELP = "Each point or spot light with CAST SHADOWS (and its BOUNCE fill) takes one shadow slot. How many there are depends on the graphics card and on how many texture maps your materials use. When more lights want a shadow than there are slots, the ones nearest the view get them and the rest fade out, so a light never shines through a floor. Baked lights take no slot.";
+
+/** Lights page: the shadow budget (Phase 90 A). */
+function ShadowSlotsSection({ status }: { status: ShadowSlotStatus }) {
+  const n = status.waiting.length;
+  return (
+    <div data-shadow-slots style={{ padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", flexDirection: "column", gap: 8 }}>
+      <InfoBlurb heading="SHADOW SLOTS" text={SHADOW_SLOTS_HELP} />
+      <div style={{ color: "#c2cadb", fontSize: 11, fontFamily: "monospace", lineHeight: 1.5 }}>
+        {status.used} of {status.slots} slots in use, {status.wanted} wanted.
+      </div>
+      {n > 0 && (
+        <div style={{ color: "#f0c674", fontSize: 11, fontFamily: "monospace", lineHeight: 1.5 }}>
+          {n} light{n === 1 ? " is" : "s are"} waiting for a slot and faded out until the view comes closer. To light them all at once, untick CAST SHADOWS on a few, or mark them BAKED (STATIC SHADOWS still take a slot).
+        </div>
+      )}
     </div>
   );
 }

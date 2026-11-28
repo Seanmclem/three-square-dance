@@ -109,7 +109,7 @@ import { BakeDialog } from "@/ui/BakeDialog";
 import { PrintExportDialog } from "@/ui/PrintExportDialog";
 import { MAT_CAT_ORDER } from "@/ui/materialCategories";
 import type {
-  GameConfig, ToolId, Vec2, Vec3, SelectedObjectPayload, SelectedRef, WorldObject, ZoneDef, FloorDef, WallDef, Opening, MaterialDef, QualityScale, PlatformDef, StairDef, LadderDef, ShapeDef, SceneFile, AssetDef, AttachedCollider, LeftPanelId, PlayerSettings, ScriptAction, ScriptDef, TriggerVolume, CheckpointDef, LightDef, GroupDef, Attribution, JsonValue, StateSchema, NodeLinks, DecalTexDef, DecalKind, DecalDef, PreviewMode, DialogueTreeDef, ItemDef, WorldAudio, SoundDef, SkyboxDef, GraphicDef, UiElementDef, PrefabDef, PrefabVarValue, BrushViewBackground, CharacterDef, LightmapStatus } from "@/types";
+  GameConfig, ToolId, Vec2, Vec3, SelectedObjectPayload, SelectedRef, WorldObject, ZoneDef, FloorDef, WallDef, Opening, MaterialDef, QualityScale, PlatformDef, StairDef, LadderDef, ShapeDef, SceneFile, AssetDef, AttachedCollider, LeftPanelId, PlayerSettings, ScriptAction, ScriptDef, TriggerVolume, CheckpointDef, LightDef, GroupDef, Attribution, JsonValue, StateSchema, NodeLinks, DecalTexDef, DecalKind, DecalDef, PreviewMode, DialogueTreeDef, ItemDef, WorldAudio, SoundDef, SkyboxDef, GraphicDef, UiElementDef, PrefabDef, PrefabVarValue, BrushViewBackground, CharacterDef, LightmapStatus, ShadowSlotStatus } from "@/types";
 import { isGameplayMode, HIDDEN_CATEGORY, DEFAULT_BRUSH_BACKGROUND } from "@/types";
 
 const ASSET_CATEGORIES = ["Furniture", "Props", "Structures", "Lights", "Characters", "Vegetation", "Other", HIDDEN_CATEGORY];
@@ -431,6 +431,7 @@ export default function App() {
   // World-level ambient/sun (WorldConfig) — synced from the world:lighting bus event;
   // seeded with the visual-parity defaults so the panel works before any load/save.
   const [lightmapStatus, setLightmapStatus] = useState<LightmapStatus | null>(null);
+  const [shadowSlots, setShadowSlots] = useState<ShadowSlotStatus | null>(null);
   const [bakeProgress, setBakeProgress] = useState<{ fraction?: number; error?: string } | null>(null);
   const [worldLighting,   setWorldLighting]    = useState<{ ambient: { color: string; intensity: number }; sun: { color: string; intensity: number }; envIntensity: number; quality?: "fancy" | "fast" }>({
     ambient: { color: "#aabbcc", intensity: 0.5 },
@@ -828,6 +829,10 @@ export default function App() {
     // Advance animated trigger-volume fills (no-op when none are animated)
     scene.onUpdate(dt => zones.updateVolumeVisuals(dt));
     scene.onUpdate(dt => zones.updateLights(dt));
+    // Shadow budget (Phase 90 A): before render, so no frame goes over the GPU limit.
+    zones.setShadowTextureLimit(scene.renderer.capabilities.maxTextures);
+    const shadowFocus = new THREE.Vector3();
+    scene.onUpdate(dt => zones.updateShadowSlots(dt, scene.viewFocus(shadowFocus)));
     scene.onUpdate(dt => audio.update(dt));
 
     const bumpMembership = () => setMembershipRev(v => v + 1);
@@ -1227,6 +1232,7 @@ export default function App() {
       bus.on("world:lighting", ({ ambient, sun, envIntensity, quality }) => setWorldLighting({ ambient, sun, envIntensity: envIntensity ?? 1, quality: quality ?? "fancy" })),
       bus.on("world:audio", ({ audio }) => setWorldAudio(audio)),
       bus.on("lightmap:status", ({ status }) => setLightmapStatus(status)),
+      bus.on("shadow:slots", ({ status }) => setShadowSlots(status)),
       bus.on("zone:loaded", () => { const z = zonesRef.current; if (z) setLightmapStatus(z.lightmapStatus()); }),
       bus.on("world:sky", ({ skybox }) => setWorldSkybox(skybox)),
       bus.on("spawn:placed", () => {
@@ -4542,6 +4548,7 @@ export default function App() {
         zoneLights={zoneLights}
         onSelectLight={handleSelectLight}
         lightmapStatus={lightmapStatus}
+        shadowSlots={shadowSlots}
         bakeProgress={bakeProgress}
         onBakeLighting={handleBakeLighting}
         onClearBake={handleClearBake}

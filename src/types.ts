@@ -573,6 +573,8 @@ export interface BusEvents {
   "world:baked-lighting":  { bakedLighting: BakedLighting | undefined };
   // ZoneManager → Lights page: is the bake in use, and is it up to date?
   "lightmap:status":       { status: LightmapStatus };
+  // ZoneManager → light panel / Lights page: who holds a shadow slot (Phase 90 A).
+  "shadow:slots":          { status: ShadowSlotStatus };
   "world:lighting":        { ambient: { color: string; intensity: number }; sun: { color: string; intensity: number }; envIntensity?: number; quality?: "fancy" | "fast" };
   "spawn:mode":            { mode: "initial" | "checkpoint" };
   "spawn:placed":          Record<string, never>;
@@ -861,6 +863,15 @@ export interface LightmapStatus {
   bakedLights:    number;    // lights marked Baked in the scene
   staleSurfaces:  number;    // bakeable surfaces with no place in the lightmap (changed since the bake)
   bakedAt?:       string;
+}
+
+/** Phase 90 A: point / spot shadows share a fixed number of slots (GPU texture limit). */
+export interface ShadowSlotStatus {
+  slots:   number;     // shadows the GPU can take on top of the materials' own textures
+  used:    number;     // held right now (a light and its bounce fill count one each)
+  wanted:  number;     // shadows the scene's lights ask for
+  active:  string[];   // ids of lights whose own shadow holds a slot
+  waiting: string[];   // ids of lights whose own shadow has no slot (faded out)
 }
 
 export interface WorldConfig {

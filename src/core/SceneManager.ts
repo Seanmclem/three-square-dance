@@ -407,6 +407,13 @@ export class SceneManager {
   /** The camera _loop will render with this frame. */
   get activeRenderCamera(): THREE.PerspectiveCamera { return this._previewCamera ?? this.camera; }
 
+  /** Where the view is, for the shadow budget (Phase 90 A): the editor camera's
+   *  focus point while editing, the play camera while playing. */
+  viewFocus(out: THREE.Vector3): THREE.Vector3 {
+    if (this.editorCamera && !this._previewCamera) return out.copy(this.editorCamera.focus);
+    return out.copy((this._previewCamera ?? this.camera).position);
+  }
+
   private _applyCullOverride(): void {
     const cam = this._cullCamera;
     if (!cam) return;
