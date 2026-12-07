@@ -145,7 +145,8 @@ export class FrameGovernor {
   private _apply(level: number): void {
     this._level = level;
     const L = QUALITY_LEVELS[level]!;
-    const dpr = Math.min(window.devicePixelRatio, L.dpr);
+    // globalThis, not window: types.ts imports this file, so the Deno backend type-checks it too.
+    const dpr = Math.min((globalThis as { devicePixelRatio?: number }).devicePixelRatio ?? 1, L.dpr);
     if (this._renderer.getPixelRatio() !== dpr) { this._renderer.setPixelRatio(dpr); this._onResize(); }
     this._scene.traverse(o => {
       const light = o as THREE.Light;
