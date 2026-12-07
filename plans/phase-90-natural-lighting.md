@@ -204,6 +204,17 @@ Not done: sky through windows, light probes for moving things, quality presets (
 question 4), and charts for other round parts (rounded brush edges still get one patch
 per step).
 
+### What shipped (v4.135.0): rounded step edges, corner darkening
+
+- **Rounded steps:** EDGE ROUNDING (cm) on stairs with a solid underside rounds each
+  step's front edge, outside side edges and their corners, so they catch a line of light.
+  Inside creases stay sharp; collision and landings are unchanged.
+- **Corner darkening:** the bake also measures how enclosed each texel is (within
+  60 cm) and saves it as a second grey image. It darkens the bounce, ambient and sky
+  light in creases; direct light is untouched. Bakes take a few seconds longer.
+
+Not done: rounded landings, darkening on moving things, a TSL version of the shader patch.
+
 ## 5. Order
 
 A first: it's small and stops the failure that hid the stairs. B next: it makes dark

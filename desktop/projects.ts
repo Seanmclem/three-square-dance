@@ -96,7 +96,9 @@ export async function writeProjectManifest(ws: Workspace, projectId: string, jso
 // Older images for the scene go to the workspace trash, except the one the scene
 // file on disk still uses.
 
-export async function writeLightmap(ws: Workspace, projectId: string, sceneId: string, base64: string): Promise<{ file: string }> {
+/** `kind` "ao": the bake's corner-darkening image (`<scene>.ao.<stamp>.png`), pruned
+ *  separately and kept while the saved scene's `bakedLighting.aoFile` names it. */
+export async function writeLightmap(ws: Workspace, projectId: string, sceneId: string, base64: string, kind?: "ao"): Promise<{ file: string }> {
   assertSafeId(projectId);
   assertSafeId(sceneId);
   const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
@@ -104,7 +106,8 @@ export async function writeLightmap(ws: Workspace, projectId: string, sceneId: s
   if (!PNG.every((b, i) => bytes[i] === b)) throw new Error("lightmap is not a PNG");
   const dir = `${gamesDir(ws)}/${projectId}/lightmaps`;
   await Deno.mkdir(dir, { recursive: true });
-  const name = `${sceneId}.${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}.png`;
+  const tag = kind === "ao" ? ".ao" : "";
+  const name = `${sceneId}${tag}.${crypto.randomUUID().replace(/-/g, "").slice(0, 6)}.png`;
   const tmp = `${dir}/${name}.tmp`;
   await Deno.writeFile(tmp, bytes);
   await Deno.rename(tmp, `${dir}/${name}`);
@@ -112,9 +115,9 @@ export async function writeLightmap(ws: Workspace, projectId: string, sceneId: s
   let keep: string | undefined;
   try {
     const saved = JSON.parse(await Deno.readTextFile(`${gamesDir(ws)}/${projectId}/scenes/${sceneId}.json`));
-    keep = saved?.world?.bakedLighting?.file;
+    keep = kind === "ao" ? saved?.world?.bakedLighting?.aoFile : saved?.world?.bakedLighting?.file;
   } catch { /* new scene, nothing saved yet */ }
-  const mine = new RegExp(`^${sceneId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.[a-z0-9]{6}\\.png$`);
+  const mine = new RegExp(`^${sceneId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${tag.replace(".", "\\.")}\\.[a-z0-9]{6}\\.png$`);
   for await (const e of Deno.readDir(dir)) {
     if (!e.isFile || e.name === name || !mine.test(e.name) || `lightmaps/${e.name}` === keep) continue;
     await trashFile(ws, `${dir}/${e.name}`);

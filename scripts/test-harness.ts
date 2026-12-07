@@ -21,7 +21,7 @@ const repo = new URL("..", import.meta.url).pathname;
 
 const tmp = await Deno.makeTempDir({ prefix: "wb-harness-" });
 await Deno.mkdir(`${tmp}/content/games`, { recursive: true });
-await Deno.mkdir(`${tmp}/state`, { recursive: true });
+await Deno.mkdir(`${tmp}/state/trash`, { recursive: true });   // trashFile (lightmap pruning) moves files here
 await new Deno.Command("cp", { args: ["-R", `${repo}public/games/${project}`, `${tmp}/content/games/`] }).output();
 // HARNESS_ASSETS: use another asset library (e.g. a temp copy with test-only files);
 // default = the repo's, read-only use (asset imports would write through).
@@ -39,7 +39,7 @@ const api: Record<string, (...a: any[]) => unknown> = {
   getAppInfo: appInfo, getPref: (k: string) => getPref(ws, k), setPref: (k: string, v: string | null) => setPref(ws, k, v),
   listProjects: () => P.listProjects(ws), saveScene: (p: string, s: string, j: string) => P.saveScene(ws, p, s, j),
   writeGameFile: (p: string, j: string) => P.writeGameFile(ws, p, j), writeProjectManifest: (p: string, j: string) => P.writeProjectManifest(ws, p, j),
-  writeLightmap: (p: string, s: string, b: string) => P.writeLightmap(ws, p, s, b),
+  writeLightmap: (p: string, s: string, b: string, k?: "ao") => P.writeLightmap(ws, p, s, b, k),
   getLastSession: () => getLastSession(ws), setLastSession: (s: { projectId: string; sceneId: string } | null) => setLastSession(ws, s),
   writeAutosave: (m: { projectId: string | null; sceneId: string | null }, j: string) => P.writeAutosave(ws, m, j),
   readAutosave: () => P.readAutosave(ws), clearAutosave: () => P.clearAutosave(ws),

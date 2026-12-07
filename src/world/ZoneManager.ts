@@ -2504,6 +2504,7 @@ export class ZoneManager {
         if (mat instanceof THREE.ShaderMaterial)
           for (const u of Object.values(mat.uniforms)) if (u.value instanceof THREE.Texture) n++;
         if (mat instanceof THREE.MeshStandardMaterial && !mat.envMap) n += env;
+        if (mat.userData?._bakedAo) n++;   // the lightmap's corner darkening image (a shader uniform)
         if (n > maxTex) maxTex = n;
       }
     });

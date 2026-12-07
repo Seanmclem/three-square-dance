@@ -183,8 +183,7 @@ export async function exportGameBundle(
   await writeText("manifest.json", JSON.stringify({ ...manifest, assetsBase: "./" }, null, 2));
   for (const [rel, text] of sceneTexts) await writeText(rel, text);
   // Baked lighting images (Phase 90 C), game-relative like the scenes.
-  for (const scene of scenes) {
-    const rel = scene.world?.bakedLighting?.file;
+  for (const rel of scenes.flatMap(s => [s.world?.bakedLighting?.file, s.world?.bakedLighting?.aoFile])) {
     if (!rel) continue;
     try {
       assertSafeRel(rel);

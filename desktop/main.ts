@@ -47,7 +47,7 @@ const apiMethods: Record<string, (...args: any[]) => unknown> = {
   saveScene: (projectId: string, sceneId: string, json: string) => P.saveScene(ws, projectId, sceneId, json),
   deleteScene: (projectId: string, sceneId: string) => P.deleteScene(ws, projectId, sceneId),
   writeGameFile: (projectId: string, json: string) => P.writeGameFile(ws, projectId, json),
-  writeLightmap: (projectId: string, sceneId: string, base64: string) => P.writeLightmap(ws, projectId, sceneId, base64),
+  writeLightmap: (projectId: string, sceneId: string, base64: string, kind?: "ao") => P.writeLightmap(ws, projectId, sceneId, base64, kind),
   writeProjectManifest: (projectId: string, json: string) => P.writeProjectManifest(ws, projectId, json),
   getLastSession: () => getLastSession(ws),
   setLastSession: (s: { projectId: string; sceneId: string } | null) => setLastSession(ws, s),

@@ -64,7 +64,8 @@ export interface DesktopApi {
   deleteScene(projectId: string, sceneId: string): Promise<void>;
   writeGameFile(projectId: string, json: string): Promise<void>;
   // baked lighting (Phase 90 C): PNG bytes as base64 → games/<id>/lightmaps/<scene>.<stamp>.png
-  writeLightmap(projectId: string, sceneId: string, base64: string): Promise<{ file: string }>;
+  // (kind "ao": the corner-darkening image, <scene>.ao.<stamp>.png)
+  writeLightmap(projectId: string, sceneId: string, base64: string, kind?: "ao"): Promise<{ file: string }>;
   writeProjectManifest(projectId: string, json: string): Promise<void>;
   getLastSession(): Promise<{ projectId: string; sceneId: string } | null>;
   setLastSession(s: { projectId: string; sceneId: string } | null): Promise<void>;

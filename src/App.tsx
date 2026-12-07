@@ -2059,15 +2059,19 @@ export default function App() {
     if (!proj || !api) { setBakeProgress({ error: "Open a game in the desktop app to bake: the image is saved in the game's folder." }); return; }
     setBakeProgress({ fraction: 0 });
     try {
-      const { lighting, png } = await bakeLightmap({
+      const { lighting, png, aoPng } = await bakeLightmap({
         renderer: scene.renderer, surfaces: zones.bakeSurfaces(), occluders: zones.bakeOccluders(), lights: zones.bakeLights(),
         onProgress: fraction => setBakeProgress({ fraction }),
       });
-      const bytes = new Uint8Array(await png.arrayBuffer());
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      const { file } = await api.writeLightmap(proj.store.id, proj.sceneId, btoa(bin));
-      world.setBakedLighting({ ...lighting, file, bakedAt: new Date().toISOString() });
+      const base64 = async (blob: Blob): Promise<string> => {
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let bin = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+      };
+      const { file } = await api.writeLightmap(proj.store.id, proj.sceneId, await base64(png));
+      const aoFile = aoPng ? (await api.writeLightmap(proj.store.id, proj.sceneId, await base64(aoPng), "ao")).file : undefined;
+      world.setBakedLighting({ ...lighting, file, ...(aoFile ? { aoFile } : {}), bakedAt: new Date().toISOString() });
       setIsDirty(true);
       setBakeProgress(null);
     } catch (e) {

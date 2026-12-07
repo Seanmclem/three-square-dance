@@ -4072,6 +4072,7 @@ function StairGeoView({ selected, onObjectUpdate }: { selected: SelectedObjectPa
   const [railOverhang,  setRailOverhang]  = useState(String(stair?.railing?.overhang      ?? 0.15));
   const [undersideMode, setUndersideMode] = useState<StairUndersideMode>(stair?.underside?.mode ?? "open");
   const [undersideThk,  setUndersideThk]  = useState(String(stair?.underside?.thickness ?? 0.25));
+  const [edgeRoundCm,   setEdgeRoundCm]   = useState(String(Math.round((stair?.edgeRadius ?? 0) * 1000) / 10));
   const [hasLanding,  setHasLanding]  = useState(!!(stair?.landing));
   const [landDepth,   setLandDepth]   = useState(String(stair?.landing?.depth ?? stair?.width ?? 2.5));
   const [landWidth,   setLandWidth]   = useState(stair?.landing?.width != null ? String(stair.landing.width) : "");
@@ -4113,6 +4114,7 @@ function StairGeoView({ selected, onObjectUpdate }: { selected: SelectedObjectPa
     setRailOverhang(String(stair.railing?.overhang ?? 0.15));
     setUndersideMode(stair.underside?.mode ?? "open");
     setUndersideThk(String(stair.underside?.thickness ?? 0.25));
+    setEdgeRoundCm(String(Math.round((stair.edgeRadius ?? 0) * 1000) / 10));
     setHasLanding(!!(stair.landing));
     setLandDepth(String(stair.landing?.depth ?? stair.width));
     setLandWidth(stair.landing?.width != null ? String(stair.landing.width) : "");
@@ -4234,6 +4236,10 @@ function StairGeoView({ selected, onObjectUpdate }: { selected: SelectedObjectPa
     onObjectUpdate({ underside: { ...cur, ...patch } } as unknown as Partial<WorldObject>);
   };
   const commitUndersideThk = (val: string) => { const n = parseFloat(val); if (Number.isFinite(n) && n > 0) updateUnderside({ thickness: n }); };
+  const commitEdgeRound = (val: string) => {
+    const n = parseFloat(val);
+    if (Number.isFinite(n) && n >= 0) onObjectUpdate({ edgeRadius: n > 0 ? Math.min(n, 10) / 100 : undefined } as unknown as Partial<WorldObject>);
+  };
 
   // ── Landing & flights (Phase 29) ────────────────────────────────────────────
   // A landing at the top of every flight; flights > 1 = switchback stairwell.
@@ -4516,6 +4522,19 @@ function StairGeoView({ selected, onObjectUpdate }: { selected: SelectedObjectPa
             />
           </div>
         )}
+        <div>
+          <div style={{ display: "flex", alignItems: "center", marginBottom: 2 }}>
+            <div style={LABEL}>EDGE ROUNDING (cm)</div>
+            <InfoBlurb heading="EDGE ROUNDING" text={EDGE_ROUND_HELP} />
+          </div>
+          <input type="number" step={0.5} min={0} max={10} value={edgeRoundCm} disabled={undersideMode === "open"}
+            style={{ ...NUM_INPUT, padding: "2px 4px", fontSize: 10, opacity: undersideMode === "open" ? 0.5 : 1 }}
+            onChange={e => { setEdgeRoundCm(e.target.value); schedule(() => commitEdgeRound(e.target.value)); }}
+            onBlur={e => flush(() => commitEdgeRound(e.target.value))}
+            onKeyDown={e => { if (e.key === "Enter") flush(() => commitEdgeRound((e.target as HTMLInputElement).value)); }}
+          />
+          {undersideMode === "open" && <div style={{ color: "#c2cadb", fontSize: 10, marginTop: 2 }}>Diagonal or To floor only.</div>}
+        </div>
       </div>
 
       {/* Landing & flights */}
@@ -8473,11 +8492,17 @@ function LightingQualitySection({ quality, onChange }: {
   );
 }
 
+const EDGE_ROUND_HELP = `Rounds each step's front edge, its outside side edges and the corner where they meet, so the edges catch a line of light instead of looking razor sharp. The creases where a riser meets the step below stay sharp, like poured concrete.
+- 0 = sharp (the default); 1 to 3 cm reads as worn concrete
+- About 60 extra triangles per step and nothing per frame; walking is unchanged (the steps' collision stays square)
+- Diagonal and To floor undersides only
+- Baked lighting: bake again after changing it`;
+
 const BAKE_HELP = `Baking works lights out once, ahead of time, and saves the result as an image beside the scene. A baked light then costs nothing while playing: no shadow slot, no per-pixel work, whether you're near it or not, so you can have as many as you like.
 - Tick BAKED on point and spot lights that don't move, flicker or get switched by scripts
 - Press Bake lighting, then save the scene
 - Bakes walls, floors, platforms, stairs and shapes that don't move; placed objects cast shadows into it but aren't lit by it
-- Shadows are always on and soft. Light bounces once off walls, floors and ceilings, tinted by their color, so corners and undersides aren't left black. Light from the sky doesn't come in through windows yet
+- Shadows are always on and soft. Light bounces once off walls, floors and ceilings, tinted by their color, so corners and undersides aren't left black. Creases and tight corners are darkened (ambient and sky light too). Light from the sky doesn't come in through windows yet
 - Moving a baked light puts it back to real-time until you bake again; changing a wall leaves that wall without baked light until you bake again`;
 
 function BakedLightingSection({ status, progress, bakedLights, onBake, onClear }: {

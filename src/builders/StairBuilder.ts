@@ -22,8 +22,10 @@ interface StepAccum {
   pos: number[];
   nrm: number[];
   uv:  number[];
+  ch:  number[];    // lightmap chart per vertex (u, v, chart id); NaN = flat layout
   idx: number[];
   vi:  number;
+  charts: number;   // chart ids handed out so far
 }
 
 function pushQuad(
@@ -39,6 +41,7 @@ function pushQuad(
   pos.push(ax,ay,az, bx,by,bz, cx,cy,cz, dx,dy,dz);
   nrm.push(nx,ny,nz, nx,ny,nz, nx,ny,nz, nx,ny,nz);
   uv.push(0,0, uScl,0, uScl,vScl, 0,vScl);
+  for (let k = 0; k < 12; k++) acc.ch.push(NaN);
   idx.push(acc.vi, acc.vi+2, acc.vi+1,  acc.vi, acc.vi+3, acc.vi+2);
   acc.vi += 4;
 }
@@ -60,8 +63,25 @@ function pushQuadUV(
   pos.push(ax,ay,az, bx,by,bz, cx,cy,cz, dx,dy,dz);
   nrm.push(nx,ny,nz, nx,ny,nz, nx,ny,nz, nx,ny,nz);
   uv.push(ua,va, ub,vb, uc,vc, ud,vd);
+  for (let k = 0; k < 12; k++) acc.ch.push(NaN);
   idx.push(acc.vi, acc.vi+2, acc.vi+1,  acc.vi, acc.vi+3, acc.vi+2);
   acc.vi += 4;
+}
+
+/** One vertex of a curved piece: world position, world normal, texture UV and its
+ *  lightmap chart coordinates (NaN = flat layout). */
+interface CurveVert { p: [number, number, number]; n: [number, number, number]; uv: [number, number]; ch: [number, number, number] }
+
+/** A triangle of a curved piece, wound so its front faces along its normals. */
+function pushTri(acc: StepAccum, a: CurveVert, b: CurveVert, c: CurveVert): void {
+  const ux = b.p[0] - a.p[0], uy = b.p[1] - a.p[1], uz = b.p[2] - a.p[2];
+  const vx = c.p[0] - a.p[0], vy = c.p[1] - a.p[1], vz = c.p[2] - a.p[2];
+  const gx = uy * vz - uz * vy, gy = uz * vx - ux * vz, gz = ux * vy - uy * vx;
+  const nx = a.n[0] + b.n[0] + c.n[0], ny = a.n[1] + b.n[1] + c.n[1], nz = a.n[2] + b.n[2] + c.n[2];
+  for (const v of [a, b, c]) { acc.pos.push(...v.p); acc.nrm.push(...v.n); acc.uv.push(...v.uv); acc.ch.push(...v.ch); }
+  const i = acc.vi;
+  if (gx * nx + gy * ny + gz * nz >= 0) acc.idx.push(i, i + 1, i + 2); else acc.idx.push(i, i + 2, i + 1);
+  acc.vi += 3;
 }
 
 function accumToGeo(acc: StepAccum): THREE.BufferGeometry {
@@ -69,6 +89,7 @@ function accumToGeo(acc: StepAccum): THREE.BufferGeometry {
   geo.setAttribute("position", new THREE.Float32BufferAttribute(acc.pos, 3));
   geo.setAttribute("normal",   new THREE.Float32BufferAttribute(acc.nrm, 3));
   geo.setAttribute("uv",       new THREE.Float32BufferAttribute(acc.uv,  2));
+  if (acc.charts > 0) geo.setAttribute("lmChart", new THREE.Float32BufferAttribute(acc.ch, 3));
   geo.setIndex(acc.idx);
   geo.computeBoundingSphere();
   return geo;
@@ -157,7 +178,7 @@ export class StairBuilder {
 
     // One set of accumulators per floor level; emitFlight / emitLanding write into
     // whichever set useLevel() last pointed body / riser / landAcc at.
-    const newAcc = (): StepAccum => ({ pos: [], nrm: [], uv: [], idx: [], vi: 0 });
+    const newAcc = (): StepAccum => ({ pos: [], nrm: [], uv: [], ch: [], idx: [], vi: 0, charts: 0 });
     const byLevel = new Map<number, { body: StepAccum; riser: StepAccum; land: StepAccum }>();
     let body = newAcc(), riser = newAcc(), landAcc = newAcc();
     const useLevel = (level: number): void => {
@@ -208,6 +229,22 @@ export class StairBuilder {
 
     const undersideMode = mode;
 
+    // Rounded steps (edgeRadius): the front edge, the outside side edges and the corner
+    // where they meet become curves of ROUND_SEG faces with smooth normals; the inside
+    // creases stay sharp. Solid undersides only (an open step is a floating box with
+    // more edges). The flat faces shrink back by the radius, and each curved strip ends
+    // where it meets its neighbor at the crease (a miter), so the pieces close up.
+    const R = undersideMode === "open" ? 0
+      : Math.min(Math.max(stair.edgeRadius ?? 0, 0), stepRise / 2 - 1e-3, stepDepth / 2 - 1e-3, stair.width / 4);
+    const ROUND_SEG = 3;
+    // Profile direction k of ROUND_SEG between two axes: the same split for every piece,
+    // so neighboring pieces share their seam points exactly.
+    const prof = (k: number): [number, number] => { const a = ROUND_SEG - k, b = k, l = Math.hypot(a, b); return [a / l, b / l]; };
+    const profAngle = (k: number) => Math.atan2(k, ROUND_SEG - k);
+    const V = (lx: number, ly: number, lz: number, cx: number, cy: number, cz: number,
+               nx: number, ny: number, nz: number, uv: [number, number], ch: [number, number, number]): CurveVert =>
+      ({ p: toWorld(lx, ly, lz, cx, cy, cz), n: toWorldN(nx, ny, nz), uv, ch });
+
     for (let i = 0; i < numSteps; i++) {
       const t  = (i + 0.5) / numSteps;
       const cx = fStart.x + fdx * t;
@@ -234,9 +271,17 @@ export class StairBuilder {
       const jT  = stair.treadUvJitter ?? 0;
       const tU  = hash01(stair.id, flightIdx, i, 2) * jT;
       const tV  = hash01(stair.id, flightIdx, i, 3) * jT;
+      if (R > 0) {
+        const [aX, aY, aZ] = toWorld(-hw + R, hh, -hd + R, cx, cy, cz), [bX, bY, bZ] = toWorld(hw, hh, -hd + R, cx, cy, cz);
+        const [cX, cY, cZ] = toWorld(hw, hh, hd - R, cx, cy, cz),       [dX, dY, dZ] = toWorld(-hw + R, hh, hd - R, cx, cy, cz);
+        const rt = R / ts;
+        pushQuadUV(body, aX,aY,aZ, bX,bY,bZ, cX,cY,cZ, dX,dY,dZ,
+          ...nTop, rt+tU,rt+tV, wd+tU,rt+tV, wd+tU,ww-rt+tV, rt+tU,ww-rt+tV);
+      } else {
       pushQuadUV(body,
         pTFL_x,pTFL_y,pTFL_z, pTBL_x,pTBL_y,pTBL_z, pTBR_x,pTBR_y,pTBR_z, pTFR_x,pTFR_y,pTFR_z,
         ...nTop, tU,tV, wd+tU,tV, wd+tU,ww+tV, tU,ww+tV);
+      }
       // ── Underside / sides / caps (mode-gated) ─────────────────────────────────
       if (undersideMode === "open") {
         // -Y bottom
@@ -272,6 +317,29 @@ export class StairBuilder {
         const vFB  = (sFBR_y - fStart.y) / ts;
         const vBB  = (sBBR_y - fStart.y) / ts;
 
+        if (R > 0) {
+          // Side trapezoids pulled in by the radius at the top and front, and running
+          // on by it at the back (to the next riser's rounded edge), except the last.
+          const last = i === numSteps - 1;
+          const x0 = -hw + R, x1 = last ? hw : hw + R, yT = hh - R;
+          const yBot = (lx: number) => undersideMode === "closed" ? lyFB : lyFB + (lx + hw) / (2 * hw) * (lyBB - lyFB);
+          const u0 = (i * stepDepth + R) / ts, u1 = (i * stepDepth + (x1 + hw)) / ts;
+          const vT = (cy + yT - fStart.y) / ts, vB0 = (cy + yBot(x0) - fStart.y) / ts, vB1 = (cy + yBot(x1) - fStart.y) / ts;
+          for (const sd of [1, -1] as const) {
+            const z = sd * hd, n = sd > 0 ? nSideP : nSideN;
+            const P = (lx: number, ly: number) => toWorld(lx, ly, z, cx, cy, cz);
+            const [ax_, ay_, az_] = P(x0, yT), [bx_, by_, bz_] = P(x1, yT), [cx_, cy_, cz_] = P(x1, yBot(x1)), [dx_, dy_, dz_] = P(x0, yBot(x0));
+            if (sd > 0) pushQuadUV(body, ax_,ay_,az_, bx_,by_,bz_, cx_,cy_,cz_, dx_,dy_,dz_, ...n, u0,vT, u1,vT, u1,vB1, u0,vB0);
+            else        pushQuadUV(body, bx_,by_,bz_, ax_,ay_,az_, dx_,dy_,dz_, cx_,cy_,cz_, ...n, u1,vT, u0,vT, u0,vB0, u1,vB1);
+            if (i === 0) {
+              // The first step's strip in front of the trapezoid, below its riser.
+              const uA = 0, vM = (cy - hh - fStart.y) / ts, vF = (cy + yBot(-hw) - fStart.y) / ts;
+              const [ex, ey, ez] = P(-hw, -hh), [fx, fy, fz] = P(x0, -hh), [gx, gy, gz] = P(x0, yBot(x0)), [hx, hy, hz] = P(-hw, yBot(-hw));
+              if (sd > 0) pushQuadUV(body, ex,ey,ez, fx,fy,fz, gx,gy,gz, hx,hy,hz, ...n, uA,vM, u0,vM, u0,vB0, uA,vF);
+              else        pushQuadUV(body, fx,fy,fz, ex,ey,ez, hx,hy,hz, gx,gy,gz, ...n, u0,vM, uA,vM, uA,vF, u0,vB0);
+            }
+          }
+        } else {
         // +Z right side trapezoid (top edge = step profile, bottom edge = stringer line)
         pushQuadUV(body,
           pTFR_x,pTFR_y,pTFR_z, pTBR_x,pTBR_y,pTBR_z, sBBR_x,sBBR_y,sBBR_z, sFBR_x,sFBR_y,sFBR_z,
@@ -280,6 +348,7 @@ export class StairBuilder {
         pushQuadUV(body,
           pTBL_x,pTBL_y,pTBL_z, pTFL_x,pTFL_y,pTFL_z, sFBL_x,sFBL_y,sFBL_z, sBBL_x,sBBL_y,sBBL_z,
           ...nSideN, uB,vTop, uF,vTop, uF,vFB, uB,vBB);
+        }
 
         // Underside — slanted (diagonal) or flat at floor (closed)
         let nUnder: [number, number, number];
@@ -317,9 +386,84 @@ export class StairBuilder {
       const j  = stair.riserUvJitter ?? 0;
       const oU = hash01(stair.id, flightIdx, i, 0) * j;
       const oV = hash01(stair.id, flightIdx, i, 1) * j;
+      if (R > 0) {
+        const [aX, aY, aZ] = toWorld(-hw, hh - R, -hd + R, cx, cy, cz), [bX, bY, bZ] = toWorld(-hw, hh - R, hd - R, cx, cy, cz);
+        const [cX, cY, cZ] = toWorld(-hw, -hh, hd - R, cx, cy, cz),     [dX, dY, dZ] = toWorld(-hw, -hh, -hd + R, cx, cy, cz);
+        const rr = R / riserTs;
+        pushQuadUV(riser, aX,aY,aZ, bX,bY,bZ, cX,cY,cZ, dX,dY,dZ,
+          ...nRiser, rr+oU,rr+oV, rWw-rr+oU,rr+oV, rWw-rr+oU,rWh+oV, rr+oU,rWh+oV);
+      } else {
       pushQuadUV(riser,
         pTFL_x,pTFL_y,pTFL_z, pTFR_x,pTFR_y,pTFR_z, pBFR_x,pBFR_y,pBFR_z, pBFL_x,pBFL_y,pBFL_z,
         ...nRiser, oU,oV, rWw + oU,oV, rWw + oU,rWh + oV, oU,rWh + oV);
+      }
+
+      // ── Rounded edges and corners ───────────────────────────────────────────
+      // Local axes: x up the run (front = -hw), y up, z across (sides at ±hd). Each
+      // strip carries its own lightmap chart (along the edge × around the curve).
+      if (R > 0) {
+        const N = ROUND_SEG, last = i === numSteps - 1;
+        const arc = (k: number) => R * profAngle(k);
+        // Front (nosing) edge across the step: axis along z at (-hw + R, hh - R).
+        {
+          const id = body.charts++;
+          for (let k = 0; k < N; k++) {
+            const vt = (kk: number, z: number): CurveVert => {
+              const [up, fr] = prof(kk);
+              return V(-hw + R - R * fr, hh - R + R * up, z, cx, cy, cz, -fr, up, 0,
+                [(z + hd) / ts, arc(kk) / ts], [z + hd, arc(kk), id]);
+            };
+            const a = vt(k, -hd + R), b = vt(k, hd - R), c = vt(k + 1, hd - R), d = vt(k + 1, -hd + R);
+            pushTri(body, a, b, c); pushTri(body, a, c, d);
+          }
+        }
+        for (const sd of [1, -1] as const) {
+          // Tread side edge: axis along x at (y = hh - R, z = sd(hd - R)); line k runs from
+          // the corner to where it meets the next riser's side edge (or the step's back).
+          {
+            const id = body.charts++;
+            for (let k = 0; k < N; k++) {
+              const vt = (kk: number, end: boolean): CurveVert => {
+                const [up, sdC] = prof(kk);
+                const x = end ? (last ? hw : hw + R - R * up) : -hw + R;
+                return V(x, hh - R + R * up, sd * (hd - R + R * sdC), cx, cy, cz, 0, up, sd * sdC,
+                  [(x + hw + i * stepDepth) / ts, arc(kk) / ts], [x + hw, arc(kk), id]);
+              };
+              const a = vt(k, false), b = vt(k, true), c = vt(k + 1, true), d = vt(k + 1, false);
+              pushTri(body, a, b, c); pushTri(body, a, c, d);
+            }
+          }
+          // Riser side edge: axis along y at (x = -hw + R, z = sd(hd - R)); line k starts
+          // where it meets the step below's tread edge (the floor for the first step).
+          {
+            const id = body.charts++;
+            for (let k = 0; k < N; k++) {
+              const vt = (kk: number, top: boolean): CurveVert => {
+                const [fr, sdC] = prof(kk);
+                const y = top ? hh - R : (i === 0 ? -hh : -hh - R + R * fr);
+                return V(-hw + R - R * fr, y, sd * (hd - R + R * sdC), cx, cy, cz, -fr, 0, sd * sdC,
+                  [(cy + y - fStart.y) / ts, arc(kk) / ts], [y + hh + R, arc(kk), id]);
+              };
+              const a = vt(k, false), b = vt(k, true), c = vt(k + 1, true), d = vt(k + 1, false);
+              pushTri(body, a, b, c); pushTri(body, a, c, d);
+            }
+          }
+          // Corner: an eighth of a sphere joining the three edges. Point (a, b, c) with
+          // a + b + c = N leans a parts up, b parts front, c parts to the side.
+          {
+            const pt = (a: number, b: number, c: number): CurveVert => {
+              const l = Math.hypot(a, b, c), up = a / l, fr = b / l, sdC = c / l;
+              const lx = -hw + R - R * fr, ly = hh - R + R * up, lz = sd * (hd - R + R * sdC);
+              return V(lx, ly, lz, cx, cy, cz, -fr, up, sd * sdC, [(lx + lz) / ts, ly / ts], [NaN, NaN, NaN]);
+            };
+            for (let a = 0; a < N; a++) for (let b = 0; a + b < N; b++) {
+              const c = N - a - b;
+              pushTri(body, pt(a, b, c), pt(a + 1, b, c - 1), pt(a, b + 1, c - 1));
+              if (c >= 2) pushTri(body, pt(a + 1, b, c - 1), pt(a + 1, b + 1, c - 2), pt(a, b + 1, c - 1));
+            }
+          }
+        }
+      }
     }
     };  // end emitFlight
 

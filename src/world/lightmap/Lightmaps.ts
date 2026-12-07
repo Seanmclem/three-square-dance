@@ -26,9 +26,30 @@ interface MeshLightmapState {
 
 const lmState = (m: THREE.Mesh) => (m.userData as { _lightmap?: MeshLightmapState });
 
+// Corner darkening (Phase 90 C3): the bake's grey image multiplies the scene's ambient
+// and sky (environment) light on lightmapped surfaces, after the lightmap is read; the
+// baked lamp light itself is left alone. A GLSL patch on three r167's
+// lights_fragment_maps chunk (a TSL node under WebGPURenderer would replace it).
+const AO_GLSL = `
+#if defined( RE_IndirectDiffuse ) && defined( USE_LIGHTMAP )
+	{
+		float bakedAo = texture2D( bakedAoMap, vLightMapUv ).r;
+		irradiance = ( irradiance - lightMapIrradiance ) * bakedAo + lightMapIrradiance;
+		iblIrradiance *= bakedAo;
+		#if defined( RE_IndirectSpecular )
+			radiance *= bakedAo;
+		#endif
+	}
+#endif
+`;
+
 export class Lightmaps {
   private _ref: BakedLighting | undefined;
   private _tex: THREE.Texture | null = null;
+  // The corner darkening image, behind a uniform shared by every lightmapped copy: plain
+  // white until it loads (or if it can't), so copies never wait on it or recompile.
+  private readonly _white = (() => { const t = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; })();
+  private readonly _ao = { value: this._white as THREE.Texture };
   // "waiting": the host doesn't know the game's folder yet (the editor opens the project
   // after the scene); treated like loading, and retried by reload().
   private _texState: "none" | "waiting" | "loading" | "ready" | "missing" = "none";
@@ -60,6 +81,8 @@ export class Lightmaps {
     this.removeAll();
     this._tex?.dispose();
     this._tex = null;
+    if (this._ao.value !== this._white) this._ao.value.dispose();
+    this._ao.value = this._white;
     this._ref = ref;
     this._texState = "none";
     if (!ref) return;
@@ -81,6 +104,18 @@ export class Lightmaps {
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
     this._tex = tex;
+    if (ref.aoFile) {
+      const aoUrl = new URL(ref.aoFile, new URL(baseUrl, window.location.href)).href;
+      const ao = new THREE.TextureLoader().load(aoUrl,
+        () => { if (this._ref === ref) this._ao.value = ao; else ao.dispose(); },
+        undefined,
+        () => { console.warn(`[lightmap] could not load ${aoUrl}; corners won't be darkened`); ao.dispose(); });
+      ao.format = THREE.RedFormat;          // one byte per texel on the GPU
+      ao.colorSpace = THREE.NoColorSpace;
+      ao.generateMipmaps = false;
+      ao.minFilter = THREE.LinearFilter;
+      ao.magFilter = THREE.LinearFilter;
+    }
   }
 
   /** The bake can stand in for its lights: the image exists and no baked light changed. */
@@ -137,6 +172,7 @@ export class Lightmaps {
 
   dispose(): void {
     this.setRef(undefined, null);
+    this._white.dispose();
   }
 
   /** Work out the mesh's place and give it uv1 (once per mesh per bake). */
@@ -184,9 +220,20 @@ export class Lightmaps {
       base.userData = {};                    // clone() JSON-copies userData; decal uniforms hold textures
       c = base.clone();
       base.userData = ud;
-      c.userData = { ...ud, _lightmapCopy: true };
+      c.userData = { ...ud, _lightmapCopy: true, ...(ref.aoFile ? { _bakedAo: true } : {}) };
       c.onBeforeCompile = base.onBeforeCompile;
       c.customProgramCacheKey = base.customProgramCacheKey;
+      if (ref.aoFile) {
+        const baseHook = base.onBeforeCompile, baseKey = base.customProgramCacheKey, ao = this._ao;
+        c.onBeforeCompile = (shader, renderer) => {
+          baseHook.call(c, shader, renderer);
+          if (!shader.fragmentShader.includes("#include <lights_fragment_maps>")) return;
+          shader.uniforms.bakedAoMap = ao;
+          shader.fragmentShader = "uniform sampler2D bakedAoMap;\n" + shader.fragmentShader
+            .replace("#include <lights_fragment_maps>", "#include <lights_fragment_maps>\n" + AO_GLSL);
+        };
+        c.customProgramCacheKey = () => baseKey.call(c) + "|bakedAo";
+      }
       const sm = c as THREE.MeshStandardMaterial;
       if ("lightMap" in sm) { sm.lightMap = tex; sm.lightMapIntensity = ref.scale; }
       this._clones.set(base, c);

@@ -16,9 +16,9 @@ import * as THREE from "three";
 // Thin and round parts: a long, thin patch is turned to lie along its length and
 // stretched to at least a few texels across, so it never slips between texel centers
 // (the zebra stripes on a slanted rail facet). A mesh can also bring its own
-// continuous unwrap in an `lmChart` attribute (the stair rails and posts do: along the
-// bar by around it), so light runs smoothly around a round part instead of one flat
-// value per facet.
+// continuous unwraps in an `lmChart` attribute (the stair rails and posts do: along the
+// bar by around it; so do rounded step edges, one numbered chart per edge), so light
+// runs smoothly around a round part instead of one flat value per facet.
 
 /** Empty texels around every patch, so filtering never reads a neighbor's light. */
 export const LIGHTMAP_PAD = 2;
@@ -65,18 +65,20 @@ export interface MeshPatches {
 }
 
 /** The mesh's own lightmap unwrap: its `lmChart` attribute (meters, before the mesh's
- *  scale), 2 floats per triangle corner in `worldTriangles` order; NaN corners mean
- *  "lay this face out flat". Undefined when the mesh has none. */
+ *  scale; an optional third component numbers separate charts, default 0), as 3 floats
+ *  per triangle corner (u, v, chart) in `worldTriangles` order; NaN corners mean "lay
+ *  this face out flat". Undefined when the mesh has none. */
 export function meshChart(mesh: THREE.Mesh): Float32Array | undefined {
   const geo = mesh.geometry;
   const attr = geo.getAttribute("lmChart");
   if (!attr) return undefined;
   const index = geo.getIndex();
   const count = index ? index.count : attr.count;
-  const out = new Float32Array(count * 2);
+  const out = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
     const vi = index ? index.getX(i) : i;
-    out[i * 2] = attr.getX(vi); out[i * 2 + 1] = attr.getY(vi);
+    out[i * 3] = attr.getX(vi); out[i * 3 + 1] = attr.getY(vi);
+    out[i * 3 + 2] = attr.itemSize >= 3 ? attr.getZ(vi) : 0;
   }
   return out;
 }
@@ -92,7 +94,7 @@ export function meshPatches(tri: Float32Array, chart?: Float32Array): MeshPatche
     ({ key, chart: chartPatch, u, v, rot: 0, flip: false, minU: Infinity, maxU: -Infinity, minV: Infinity, maxV: -Infinity, area: 0, m: [0, 0, 0, 0, 0] });
   const inChart = (t: number): boolean => {
     if (!chart) return false;
-    for (let k = 0; k < 6; k++) if (!Number.isFinite(chart[t * 6 + k]!)) return false;
+    for (let k = 0; k < 9; k++) if (!Number.isFinite(chart[t * 9 + k]!)) return false;
     return true;
   };
 
@@ -103,15 +105,16 @@ export function meshPatches(tri: Float32Array, chart?: Float32Array): MeshPatche
     n.subVectors(b, a).cross(e.subVectors(c, a));   // (b-a) x (c-a): faces the CCW side
     const len = n.length();
     if (inChart(t)) {
-      keyOf[t] = CHART;
-      let p = byKey.get(CHART);
-      if (!p) { p = newPatch(CHART, true, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)); byKey.set(CHART, p); }
+      const ch = chart!, o3 = t * 9;
+      const key = `${CHART}:${Math.round(ch[o3 + 2]!)}`;
+      keyOf[t] = key;
+      let p = byKey.get(key);
+      if (!p) { p = newPatch(key, true, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)); byKey.set(key, p); }
       if (Number.isFinite(len)) p.area += len / 2;
       // Signed area in the chart, summed in m[0]: negative means mirrored.
-      const ch = chart!, o2 = t * 6;
-      p.m[0]! += (ch[o2 + 2]! - ch[o2]!) * (ch[o2 + 5]! - ch[o2 + 1]!) - (ch[o2 + 4]! - ch[o2]!) * (ch[o2 + 3]! - ch[o2 + 1]!);
+      p.m[0]! += (ch[o3 + 3]! - ch[o3]!) * (ch[o3 + 7]! - ch[o3 + 1]!) - (ch[o3 + 6]! - ch[o3]!) * (ch[o3 + 4]! - ch[o3 + 1]!);
       for (let k = 0; k < 3; k++) {
-        const pu = chart![t * 6 + k * 2]!, pv = chart![t * 6 + k * 2 + 1]!;
+        const pu = ch[o3 + k * 3]!, pv = ch[o3 + k * 3 + 1]!;
         p.minU = Math.min(p.minU, pu); p.maxU = Math.max(p.maxU, pu);
         p.minV = Math.min(p.minV, pv); p.maxV = Math.max(p.maxV, pv);
       }
@@ -213,8 +216,9 @@ const DEGENERATE = "degenerate";
 const CHART = "chart";
 /** Bumped when the layout rules change, so an older bake reads as out of date instead
  *  of landing in the wrong texels. v2: patches follow their length, thin ones stretch,
- *  lmChart unwraps, a slanted face's triangles share one patch. */
-const LAYOUT_VERSION = "v2|";
+ *  lmChart unwraps, a slanted face's triangles share one patch. v3: several numbered
+ *  charts per mesh. */
+const LAYOUT_VERSION = "v3|";
 
 export interface Box { w: number; h: number }
 
@@ -279,7 +283,7 @@ export function unwrapMesh(tri: Float32Array, mp: MeshPatches, tpm: number, char
     for (let k = 0; k < 3; k++) {
       let pu: number, pv: number;
       // A mirrored chart is read right to left, so its triangles face forward in the bake.
-      if (p.chart) { pu = chart![t * 6 + k * 2]!; pv = chart![t * 6 + k * 2 + 1]!; if (p.flip) pu = p.minU + p.maxU - pu; }
+      if (p.chart) { pu = chart![t * 9 + k * 3]!; pv = chart![t * 9 + k * 3 + 1]!; if (p.flip) pu = p.minU + p.maxU - pu; }
       else { q.fromArray(tri, t * 9 + k * 3); pu = q.dot(p.u); pv = q.dot(p.v); }
       local[t * 6 + k * 2]     = pack.x[pi]! + LIGHTMAP_PAD + (pu - p.minU) * su;
       local[t * 6 + k * 2 + 1] = pack.y[pi]! + LIGHTMAP_PAD + (pv - p.minV) * sv;

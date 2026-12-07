@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { BakedLighting, LightDef } from "@/types";
 import { meshChart, meshPatches, shelfPack, unwrapMesh, worldTriangles, type MeshPatches } from "@/world/lightmap/layout";
 import { lightHash } from "@/world/lightmap/Lightmaps";
+import { MeshBVH } from "three-mesh-bvh";
 
 // Baked lighting (Phase 90 C2): renders the light of the scene's Baked lights into a
 // lightmap, on the GPU, with the same light math the game uses (three.js Lambert:
@@ -16,6 +17,14 @@ import { lightHash } from "@/world/lightmap/Lightmaps";
 // straight out, nothing along the surface) with its own shadow, and is drawn into a
 // second image the same way as the direct light. A blur within each surface hides the
 // grain, and the result is added to the direct light. One bounce; no sky yet.
+//
+// Corner darkening (ambient occlusion): for each texel, rays out over the half-space it
+// faces (three-mesh-bvh, on the CPU) find how much is close by within AO_RADIUS. The
+// result darkens the baked bounce light (which on its own over-fills tight creases)
+// and is saved as a second, grey image in the same layout; the game multiplies the
+// scene's ambient and sky (environment) light by it on lightmapped surfaces, so creases
+// and the spaces under things go darker. The direct lamp light is left alone (its
+// shadows are already exact).
 
 const MAX_SIZE        = 2048;   // image side limit (16 MB on the GPU at the most)
 const START_TPM       = 16;     // texels per meter tried first (6 cm); lowered until it fits
@@ -26,11 +35,16 @@ const BOUNCE_LIGHTS   = 768;    // bounce lights the reflected light is split in
 const BOUNCE_NEAR     = 0.25;   // m, a bounce light stops getting brighter closer than this (no hot spots)
 const BOUNCE_BLUR     = 3;      // texels, radius of the cleanup blur within a surface
 const BOUNCE_STEPS    = 16;     // progress steps the bounce counts for (direct light: SAMPLES)
-const STEPS           = SAMPLES + BOUNCE_STEPS + 2;
+const AO_RAYS         = 16;     // rays per texel for corner darkening
+const AO_RADIUS       = 0.6;    // m, how far away something still darkens a corner
+const AO_BLUR         = 2;      // texels, radius of its cleanup blur within a surface
+const AO_STEPS        = 16;     // progress steps the corner darkening counts for
+const STEPS           = SAMPLES + BOUNCE_STEPS + AO_STEPS + 2;
 
 export interface BakeResult {
-  lighting: Omit<BakedLighting, "file" | "bakedAt">;
+  lighting: Omit<BakedLighting, "file" | "aoFile" | "bakedAt">;
   png:      Blob;
+  aoPng?:   Blob;   // corner darkening (grey, same layout); absent when it couldn't be made
 }
 
 interface Surface { mesh: THREE.Mesh; tri: Float32Array; chart: Float32Array | undefined; mp: MeshPatches }
@@ -278,16 +292,30 @@ export async function bakeLightmap(opts: {
       covered[i] = 1;
       for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.max(0, THREE.DataUtils.fromHalfFloat(half[i * 4 + c]!));
     }
-    // ── Bounce light, added to the direct light ──
-    const bounce = await bakeBounce({
-      renderer, scene, camera, W, H, direct: rgb, bakeMeshes, occluders: opts.occluders,
-      albedo: surfaces.map(s => albedoOf(s.mesh)),
-      lightsOff: () => { for (const { l } of bakeLights) l.visible = false; },
-      onPass: (k, n) => opts.onProgress?.((SAMPLES + (k + 1) / n * BOUNCE_STEPS) / STEPS),
-    });
-    if (bounce) for (let i = 0; i < W * H; i++) {
-      if (!covered[i]) continue;
-      for (let c = 0; c < 3; c++) rgb[i * 3 + c] = rgb[i * 3 + c]! + bounce[i * 3 + c]!;
+    // ── Bounce light, added to the direct light; corner darkening ──
+    for (const { l } of bakeLights) l.visible = false;
+    const gbuf = renderGBuffer({ renderer, scene, camera, W, H, bakeMeshes });
+    let ao: Float32Array | null = null;
+    if (gbuf) {
+      const bounce = await bakeBounce({
+        renderer, scene, camera, W, H, direct: rgb, pos: gbuf.pos, nrm: gbuf.nrm, bakeMeshes,
+        albedo: surfaces.map(s => albedoOf(s.mesh)),
+        lightsOff: () => { for (const { l } of bakeLights) l.visible = false; },
+        onPass: (k, n) => opts.onProgress?.((SAMPLES + (k + 1) / n * BOUNCE_STEPS) / STEPS),
+      });
+      ao = await bakeAo({
+        W, H, pos: gbuf.pos, nrm: gbuf.nrm,
+        tris: [...surfaces.map(s => s.tri), ...opts.occluders.map(o => worldTriangles(o))],
+        onProgress: f => opts.onProgress?.((SAMPLES + BOUNCE_STEPS + f * AO_STEPS) / STEPS),
+      });
+      for (let i = 0; i < W * H; i++) if (!covered[i]) ao[i] = 1;
+      // The bounce darkened by it too: the bounce lights stop brightening inside
+      // BOUNCE_NEAR and their shadows are coarse, so on their own they over-fill
+      // tight creases. The direct light keeps its exact shadows.
+      if (bounce) for (let i = 0; i < W * H; i++) {
+        if (!covered[i]) continue;
+        for (let c = 0; c < 3; c++) rgb[i * 3 + c] = rgb[i * 3 + c]! + bounce[i * 3 + c]! * ao[i]!;
+      }
     }
 
     // Texels a patch only partly covers were never drawn; filtering reads them, so
@@ -297,15 +325,16 @@ export async function bakeLightmap(opts: {
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x;
         if (covered[i]) continue;
-        let n = 0, r = 0, g = 0, b = 0;
+        let n = 0, r = 0, g = 0, b = 0, a = 0;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           const xx = x + dx, yy = y + dy;
           if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
           const j = yy * W + xx;
           if (covered[j] !== 1) continue;
           n++; r += rgb[j * 3]!; g += rgb[j * 3 + 1]!; b += rgb[j * 3 + 2]!;
+          if (ao) a += ao[j]!;
         }
-        if (n) { rgb[i * 3] = r / n; rgb[i * 3 + 1] = g / n; rgb[i * 3 + 2] = b / n; add.push(i); }
+        if (n) { rgb[i * 3] = r / n; rgb[i * 3 + 1] = g / n; rgb[i * 3 + 2] = b / n; if (ao) ao[i] = a / n; add.push(i); }
       }
       for (const i of add) covered[i] = 1;
     }
@@ -330,8 +359,20 @@ export async function bakeLightmap(opts: {
     const canvas = new OffscreenCanvas(W, H);
     canvas.getContext("2d")!.putImageData(img, 0, 0);
     const png = await canvas.convertToBlob({ type: "image/png" });
+    let aoPng: Blob | undefined;
+    if (ao) {
+      const aoImg = new ImageData(W, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const v = Math.round(255 * Math.min(1, Math.max(0, ao[y * W + x]!)));
+        const o = ((H - 1 - y) * W + x) * 4;
+        aoImg.data[o] = aoImg.data[o + 1] = aoImg.data[o + 2] = v;
+        aoImg.data[o + 3] = 255;
+      }
+      canvas.getContext("2d")!.putImageData(aoImg, 0, 0);
+      aoPng = await canvas.convertToBlob({ type: "image/png" });
+    }
     opts.onProgress?.(1);
-    return { lighting, png };
+    return { lighting, png, aoPng };
   } finally {
     rt.dispose();
     for (const g of geometries) g.dispose();
@@ -344,28 +385,19 @@ export async function bakeLightmap(opts: {
 /** Bounce lights in one pass: each reads a shadow texture, like the direct lights. */
 const BOUNCE_PER_PASS = 8;
 
-/**
- * The first bounce, as irradiance per texel (same layout as `direct`), or null when
- * nothing is lit or the GPU can't hold full-precision positions. Leaves `scene` with
- * its surfaces back on their bake material and the bounce lights removed.
- */
-async function bakeBounce(o: {
+/** Each texel's world position + surface index + 1 (`pos`, 0 = no surface) and smooth
+ *  normal + area per texel (`nrm`), 4 floats each; null when the GPU can't render
+ *  full-precision floats. Hides the scene's lights and placed objects while it draws. */
+function renderGBuffer(o: {
   renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera;
-  W: number; H: number; direct: Float32Array;
-  bakeMeshes: THREE.Mesh[]; occluders: THREE.Mesh[]; albedo: THREE.Color[];
-  lightsOff: () => void;
-  onPass: (k: number, n: number) => void;
-}): Promise<Float32Array | null> {
-  const { renderer, scene, camera, W, H, direct, bakeMeshes, albedo } = o;
+  W: number; H: number; bakeMeshes: THREE.Mesh[];
+}): { pos: Float32Array; nrm: Float32Array } | null {
+  const { renderer, scene, camera, W, H, bakeMeshes } = o;
   if (!renderer.extensions.has("EXT_color_buffer_float")) {
-    console.warn("[lightmap] this GPU can't render full-precision positions; baked without bounce light");
+    console.warn("[lightmap] this GPU can't render full-precision positions; baked without bounce light or corner darkening");
     return null;
   }
   const N = W * H;
-  const restoreMat = bakeMeshes[0]?.material as THREE.Material;
-  o.lightsOff();
-
-  // ── Each texel's position, surface, facing and area (the G-buffer) ──
   const gbufMat = new THREE.ShaderMaterial({
     uniforms: { mode: { value: 0 } },
     vertexShader: `attribute vec2 bakeUv; attribute float bakeSurf; attribute float bakeArea;
@@ -382,8 +414,79 @@ async function bakeBounce(o: {
   const pos = new Float32Array(N * 4), nrm = new Float32Array(N * 4);
   const prevTarget = renderer.getRenderTarget(), prevAuto = renderer.autoClear;
   const prevColor = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
+  const restoreMat = bakeMeshes[0]?.material as THREE.Material;
+  const hidden = scene.children.filter(c => c.visible && !bakeMeshes.includes(c as THREE.Mesh));
+  try {
+    for (const c of hidden) c.visible = false;
+    renderer.setRenderTarget(gRt);
+    renderer.setClearColor(0x000000, 0);
+    renderer.autoClear = false;
+    for (const m of bakeMeshes) m.material = gbufMat;
+    for (const [mode, out] of [[0, pos], [1, nrm]] as const) {
+      gbufMat.uniforms.mode!.value = mode;
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.readRenderTargetPixels(gRt, 0, 0, W, H, out);
+    }
+  } finally {
+    for (const c of hidden) c.visible = true;
+    for (const m of bakeMeshes) m.material = restoreMat;
+    renderer.setRenderTarget(prevTarget);
+    renderer.autoClear = prevAuto;
+    renderer.setClearColor(prevColor, prevAlpha);
+    gbufMat.dispose();
+    gRt.dispose();
+  }
+  return { pos, nrm };
+}
+
+/** Average with nearby texels on the same surface facing the same way (radius `R`). */
+function blurWithinSurface(src: Float32Array, ch: number, pos: Float32Array, nrm: Float32Array, W: number, H: number, R: number): Float32Array {
+  const out = new Float32Array(src.length);
+  const acc = new Float64Array(ch);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, sid = pos[i * 4 + 3]!;
+    if (!(sid > 0)) continue;
+    const nx = nrm[i * 4]!, ny = nrm[i * 4 + 1]!, nz = nrm[i * 4 + 2]!;
+    let n = 0;
+    acc.fill(0);
+    for (let dy = -R; dy <= R; dy++) {
+      const yy = y + dy;
+      if (yy < 0 || yy >= H) continue;
+      for (let dx = -R; dx <= R; dx++) {
+        const xx = x + dx;
+        if (xx < 0 || xx >= W) continue;
+        const j = yy * W + xx;
+        if (pos[j * 4 + 3] !== sid) continue;
+        if (nx * nrm[j * 4]! + ny * nrm[j * 4 + 1]! + nz * nrm[j * 4 + 2]! < 0.8) continue;
+        n++;
+        for (let c = 0; c < ch; c++) acc[c] += src[j * ch + c]!;
+      }
+    }
+    for (let c = 0; c < ch; c++) out[i * ch + c] = acc[c]! / n;
+  }
+  return out;
+}
+
+/**
+ * The first bounce, as irradiance per texel (same layout as `direct`), or null when
+ * nothing is lit. Leaves `scene` with its surfaces back on their bake material and the
+ * bounce lights removed.
+ */
+async function bakeBounce(o: {
+  renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera;
+  W: number; H: number; direct: Float32Array; pos: Float32Array; nrm: Float32Array;
+  bakeMeshes: THREE.Mesh[]; albedo: THREE.Color[];
+  lightsOff: () => void;
+  onPass: (k: number, n: number) => void;
+}): Promise<Float32Array | null> {
+  const { renderer, scene, camera, W, H, direct, bakeMeshes, albedo, pos, nrm } = o;
+  const N = W * H;
+  const restoreMat = bakeMeshes[0]?.material as THREE.Material;
+  o.lightsOff();
+  const prevTarget = renderer.getRenderTarget(), prevAuto = renderer.autoClear;
+  const prevColor = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
   const prevShadows = renderer.shadowMap.enabled, prevShadowAuto = renderer.shadowMap.autoUpdate;
-  const occVisible = o.occluders.length ? scene.children.filter(c => !bakeMeshes.includes(c as THREE.Mesh) && (c as THREE.Mesh).isMesh) : [];
   const vpls: THREE.SpotLight[] = [];
   const bounceRt = new THREE.WebGLRenderTarget(W, H, {
     type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false,
@@ -391,18 +494,8 @@ async function bakeBounce(o: {
   });
   const bounceMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   try {
-    renderer.setRenderTarget(gRt);
     renderer.setClearColor(0x000000, 0);
     renderer.autoClear = false;
-    for (const m of bakeMeshes) m.material = gbufMat;
-    for (const m of occVisible) m.visible = false;
-    for (const [mode, out] of [[0, pos], [1, nrm]] as const) {
-      gbufMat.uniforms.mode!.value = mode;
-      renderer.clear();
-      renderer.render(scene, camera);
-      renderer.readRenderTargetPixels(gRt, 0, 0, W, H, out);
-    }
-    for (const m of occVisible) m.visible = true;
 
     // ── Where the light gets reflected: pick bounce lights in proportion to it ──
     const flux = new Float32Array(N * 3);
@@ -502,28 +595,7 @@ async function bakeBounce(o: {
     await yieldTask();
 
     // ── Cleanup blur: average with nearby texels on the same surface facing the same way ──
-    const out = new Float32Array(N * 3);
-    const R = BOUNCE_BLUR;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x, sid = pos[i * 4 + 3]!;
-      if (!(sid > 0)) continue;
-      const nx = nrm[i * 4]!, ny = nrm[i * 4 + 1]!, nz = nrm[i * 4 + 2]!;
-      let n = 0, r = 0, g = 0, b = 0;
-      for (let dy = -R; dy <= R; dy++) {
-        const yy = y + dy;
-        if (yy < 0 || yy >= H) continue;
-        for (let dx = -R; dx <= R; dx++) {
-          const xx = x + dx;
-          if (xx < 0 || xx >= W) continue;
-          const j = yy * W + xx;
-          if (pos[j * 4 + 3] !== sid) continue;
-          if (nx * nrm[j * 4]! + ny * nrm[j * 4 + 1]! + nz * nrm[j * 4 + 2]! < 0.8) continue;
-          n++; r += raw[j * 3]!; g += raw[j * 3 + 1]!; b += raw[j * 3 + 2]!;
-        }
-      }
-      out[i * 3] = r / n; out[i * 3 + 1] = g / n; out[i * 3 + 2] = b / n;
-    }
-    return out;
+    return blurWithinSurface(raw, 3, pos, nrm, W, H, BOUNCE_BLUR);
   } finally {
     renderer.setRenderTarget(prevTarget);
     renderer.autoClear = prevAuto;
@@ -532,9 +604,68 @@ async function bakeBounce(o: {
     renderer.shadowMap.autoUpdate = prevShadowAuto;
     for (const m of bakeMeshes) m.material = restoreMat;
     for (const l of vpls) { scene.remove(l, l.target); l.dispose(); }
-    gbufMat.dispose();
     bounceMat.dispose();
-    gRt.dispose();
     bounceRt.dispose();
   }
+}
+
+/**
+ * Corner darkening per texel (1 = open, 0 = enclosed), from AO_RAYS rays per texel over
+ * the half-space it faces, each weighted by how close its hit is (nothing within
+ * AO_RADIUS counts as open), then blurred within each surface. CPU, three-mesh-bvh.
+ */
+async function bakeAo(o: {
+  W: number; H: number; pos: Float32Array; nrm: Float32Array; tris: Float32Array[];
+  onProgress: (fraction: number) => void;
+}): Promise<Float32Array> {
+  const { W, H, pos, nrm } = o;
+  const N = W * H;
+  let total = 0;
+  for (const t of o.tris) total += t.length;
+  const all = new Float32Array(total);
+  let off = 0;
+  for (const t of o.tris) { all.set(t, off); off += t.length; }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(all, 3));
+  const bvh = new MeshBVH(geo);
+  const raw = new Float32Array(N).fill(1);
+  const ray = new THREE.Ray();
+  const t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), n = new THREE.Vector3();
+  // A fixed set of cosine-weighted directions (stratified), turned per texel by a
+  // pseudo-random angle so neighbors sample differently and the blur averages them.
+  const SQ = Math.round(Math.sqrt(AO_RAYS));
+  const dirs: [number, number, number][] = [];
+  for (let a = 0; a < SQ; a++) for (let b = 0; b < SQ; b++) {
+    const u1 = (a + 0.5) / SQ, u2 = (b + 0.5) / SQ;
+    const r = Math.sqrt(u1), phi = 2 * Math.PI * u2;
+    dirs.push([r * Math.cos(phi), r * Math.sin(phi), Math.sqrt(1 - u1)]);
+  }
+  let done = 0;
+  for (let i = 0; i < N; i++) {
+    if (!(pos[i * 4 + 3]! > 0)) continue;
+    n.set(nrm[i * 4]!, nrm[i * 4 + 1]!, nrm[i * 4 + 2]!);
+    if (n.lengthSq() < 0.5) continue;
+    t1.set(Math.abs(n.x) < 0.9 ? 1 : 0, Math.abs(n.x) < 0.9 ? 0 : 1, 0).cross(n).normalize();
+    t2.crossVectors(n, t1);
+    const rot = ((i * 0.6180339887) % 1) * 2 * Math.PI, cr = Math.cos(rot), sr = Math.sin(rot);
+    let occ = 0;
+    for (const [dx0, dy0, dz] of dirs) {
+      const dx = dx0 * cr - dy0 * sr, dy = dx0 * sr + dy0 * cr;
+      ray.direction.set(
+        t1.x * dx + t2.x * dy + n.x * dz,
+        t1.y * dx + t2.y * dy + n.y * dz,
+        t1.z * dx + t2.z * dy + n.z * dz);
+      ray.origin.set(pos[i * 4]! + n.x * 0.01, pos[i * 4 + 1]! + n.y * 0.01, pos[i * 4 + 2]! + n.z * 0.01);
+      const hit = bvh.raycastFirst(ray, THREE.DoubleSide, 0, AO_RADIUS);
+      if (hit) occ += 1 - hit.distance / AO_RADIUS;
+    }
+    raw[i] = 1 - occ / dirs.length;
+    if (++done % 20000 === 0) { o.onProgress(i / N); await yieldTask(); }
+  }
+  geo.dispose();
+  o.onProgress(1);
+  await yieldTask();
+  const out = blurWithinSurface(raw, 1, pos, nrm, W, H, AO_BLUR);
+  for (let i = 0; i < N; i++) if (!(pos[i * 4 + 3]! > 0)) out[i] = 1;
+  return out;
 }
