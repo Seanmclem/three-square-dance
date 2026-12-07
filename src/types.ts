@@ -1096,7 +1096,7 @@ export interface StairDef {
   riserMaterialOverrides?: MaterialOverrides;
   riserUvJitter?:          number;              // 0–1: per-step random UV offset on riser faces; absent → 0 (uniform)
   treadUvJitter?:          number;              // 0–1: per-step random UV offset on tread (step-top) faces; absent → 0 (uniform)
-  edgeRadius?:             number;              // m: rounds each step's front edge, outside side edges and their corners (solid undersides only); absent / 0 → sharp
+  edgeRadius?:             number;              // m: rounds each step's front edge, outside side edges and their corners, and the landings' open top edges (solid undersides only); absent / 0 → sharp
   landingMaterial?:          string;            // landing slabs; absent → body material
   landingMaterialOverrides?: MaterialOverrides;
   railingMaterial?:          string;            // rails/posts; absent → built-in metal grey

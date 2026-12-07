@@ -1,4 +1,4 @@
-# Rounded steps and baked corner darkening (v4.135.0)
+# Rounded steps and baked corner darkening (v4.135.0, landings v4.135.1)
 
 Scene: Zombie Tower, office-1 (diagonal underside, four stairwell lamps marked Baked).
 
@@ -11,6 +11,11 @@ Scene: Zombie Tower, office-1 (diagonal underside, four stairwell lamps marked B
          below and from above, and at the first and last step).
    - [ ] 0 puts the steps back to sharp.
    - [ ] With UNDERSIDE Open the field is greyed out and says "Diagonal or To floor only".
+   - [ ] Landings: the far edge, both sides and the open stretch of the near edge between
+         the two flights are rounded; a landing side runs straight on from the arriving
+         flight's rounded step edge with no step; the far corners meet in a clean miter.
+   - [ ] Where a rounded landing edge stops against the flight leaving it, a small square
+         notch closes it (no hole, no see-through sliver).
 2. Walk up and down in Play: movement is unchanged (the collision stays square).
 3. Bake again: the rounded edges show a soft line of light, with no dark bands.
 
@@ -29,5 +34,5 @@ Scene: Zombie Tower, office-1 (diagonal underside, four stairwell lamps marked B
 
 ## Known limits
 
-- Landings keep sharp edges.
+- A landing's vertical corners and its underside edges stay sharp.
 - Corner darkening is not applied to the player, enemies or placed objects.

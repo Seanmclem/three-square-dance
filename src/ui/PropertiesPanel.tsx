@@ -8492,7 +8492,7 @@ function LightingQualitySection({ quality, onChange }: {
   );
 }
 
-const EDGE_ROUND_HELP = `Rounds each step's front edge, its outside side edges and the corner where they meet, so the edges catch a line of light instead of looking razor sharp. The creases where a riser meets the step below stay sharp, like poured concrete.
+const EDGE_ROUND_HELP = `Rounds each step's front edge, its outside side edges and the corner where they meet, so the edges catch a line of light instead of looking razor sharp. Landings round too: their far edge, their sides and the open stretch between flights. The creases where a riser meets the step below stay sharp, like poured concrete.
 - 0 = sharp (the default); 1 to 3 cm reads as worn concrete
 - About 60 extra triangles per step and nothing per frame; walking is unchanged (the steps' collision stays square)
 - Diagonal and To floor undersides only

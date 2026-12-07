@@ -213,7 +213,9 @@ per step).
   60 cm) and saves it as a second grey image. It darkens the bounce, ambient and sky
   light in creases; direct light is untouched. Bakes take a few seconds longer.
 
-Not done: rounded landings, darkening on moving things, a TSL version of the shader patch.
+v4.135.1 rounds the landings' open top edges too.
+
+Not done: darkening on moving things, a TSL version of the shader patch.
 
 ## 5. Order
 

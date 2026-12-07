@@ -187,6 +187,17 @@ export class StairBuilder {
       body = a.body; riser = a.riser; landAcc = a.land;
     };
 
+    // Edge rounding radius shared by every flight and landing (so a landing's rounded
+    // side carries on the arriving flight's rounded tread edge exactly); 0 = sharp.
+    const Rst = undersideMode === "open" ? 0
+      : Math.min(Math.max(stair.edgeRadius ?? 0, 0), stepRise / 2 - 1e-3, stepDepth / 2 - 1e-3, stair.width / 4,
+                 (layout.landingDepth ?? Infinity) / 2 - 1e-3);
+    const ROUND_SEG = 3;
+    // Profile direction k of ROUND_SEG between two axes ([up, out]): the same split for
+    // every piece, so neighboring pieces share their seam points exactly.
+    const prof = (k: number): [number, number] => { const a = ROUND_SEG - k, b = k, l = Math.hypot(a, b); return [a / l, b / l]; };
+    const profAngle = (k: number) => Math.atan2(k, ROUND_SEG - k);
+
     // ── One flight of steps (the pre-Phase-29 per-step loop, verbatim, with
     // the flight's own start/end in place of the def's) ─────────────────────
     const emitFlight = (fStart: Vec3, fEnd: Vec3, mode: StairUndersideMode, flightIdx: number): void => {
@@ -234,14 +245,8 @@ export class StairBuilder {
     // creases stay sharp. Solid undersides only (an open step is a floating box with
     // more edges). The flat faces shrink back by the radius, and each curved strip ends
     // where it meets its neighbor at the crease (a miter), so the pieces close up.
-    const R = undersideMode === "open" ? 0
-      : Math.min(Math.max(stair.edgeRadius ?? 0, 0), stepRise / 2 - 1e-3, stepDepth / 2 - 1e-3, stair.width / 4);
-    const ROUND_SEG = 3;
-    // Profile direction k of ROUND_SEG between two axes: the same split for every piece,
-    // so neighboring pieces share their seam points exactly.
-    const prof = (k: number): [number, number] => { const a = ROUND_SEG - k, b = k, l = Math.hypot(a, b); return [a / l, b / l]; };
-    const profAngle = (k: number) => Math.atan2(k, ROUND_SEG - k);
-    const V = (lx: number, ly: number, lz: number, cx: number, cy: number, cz: number,
+    const R = undersideMode === "open" ? 0 : Rst;
+    const V =(lx: number, ly: number, lz: number, cx: number, cy: number, cz: number,
                nx: number, ny: number, nz: number, uv: [number, number], ch: [number, number, number]): CurveVert =>
       ({ p: toWorld(lx, ly, lz, cx, cy, cz), n: toWorldN(nx, ny, nz), uv, ch });
 
@@ -365,7 +370,17 @@ export class StairBuilder {
           ...nUnder, uuF,0, uuF,wUV, uuB,wUV, uuB,0);
 
         // Back cap (+X) closes the top of the run (both modes)
-        if (i === numSteps - 1) {
+        if (i === numSteps - 1 && R > 0) {
+          // Rounded: the cap follows the tread's rounded side edges at the top, so it
+          // closes their ends and doesn't stick out past a rounded landing edge.
+          const cv = (ly: number, lz: number): CurveVert =>
+            V(hw, ly, lz, cx, cy, cz, 1, 0, 0, [(lz + hd) / ts, (hh - ly) / ts], [NaN, NaN, NaN]);
+          const ring: CurveVert[] = [cv(lyBB, -hd), cv(lyBB, hd)];
+          for (let k = ROUND_SEG; k >= 0; k--) { const [up, o] = prof(k); ring.push(cv(hh - R + R * up, hd - R + R * o)); }
+          for (let k = 0; k <= ROUND_SEG; k++) { const [up, o] = prof(k); ring.push(cv(hh - R + R * up, -(hd - R + R * o))); }
+          const mid = cv((lyBB + hh) / 2, 0);
+          for (let k = 0; k < ring.length; k++) pushTri(body, mid, ring[k], ring[(k + 1) % ring.length]);
+        } else if (i === numSteps - 1) {
           pushQuad(body,
             pTBR_x,pTBR_y,pTBR_z, pTBL_x,pTBL_y,pTBL_z, sBBL_x,sBBL_y,sBBL_z, sBBR_x,sBBR_y,sBBR_z,
             ...nBack, ww, (hh - lyBB) / ts);
@@ -462,17 +477,138 @@ export class StairBuilder {
               if (c >= 2) pushTri(body, pt(a + 1, b, c - 1), pt(a + 1, b + 1, c - 2), pt(a, b + 1, c - 1));
             }
           }
+          // A flight that starts on a landing: its body below the first step is square, so
+          // close the bottom of the first riser's rounded side edge with a flat cap.
+          if (i === 0 && flightIdx > 0) {
+            const cp = (lx: number, lz: number): CurveVert =>
+              V(lx, -hh, lz, cx, cy, cz, 0, 1, 0, [(lx + hw) / ts, (lz + hd) / ts], [NaN, NaN, NaN]);
+            const corner = cp(-hw, sd * hd);
+            for (let k = 0; k < N; k++) {
+              const [f0, s0] = prof(k), [f1, s1] = prof(k + 1);
+              pushTri(body, corner, cp(-hw + R - R * f0, sd * (hd - R + R * s0)), cp(-hw + R - R * f1, sd * (hd - R + R * s1)));
+            }
+          }
         }
       }
     }
     };  // end emitFlight
+
+    // ── A landing with rounded top edges (edgeRadius) ───────────────────────
+    // Landing k's frame: a = distance from the near edge (where flight k arrives and
+    // flight k+1 leaves) toward the far edge, b = v across the stairwell. Rounded: the far
+    // edge, both sides, and the stretches of the near edge no flight covers. Two rounded
+    // edges meet in a miter (the vertical corners stay sharp, like the soffit's). A side
+    // the arriving flight shares carries on that flight's rounded tread edge; where a
+    // rounded edge stops against a square flight or the landing's square part, a small
+    // flat cap closes it.
+    const emitRoundedLanding = (l: LandingSpec, k: number): void => {
+      const R = Rst, F = layout.frame, N = ROUND_SEG, EPS = 1e-6;
+      const even = k % 2 === 0;
+      const near = even ? l.uMin : l.uMax, sU = even ? 1 : -1;
+      const D = l.uMax - l.uMin, top = l.topY, bot = l.bottomY, vMin = l.vMin, vMax = l.vMax;
+      type V3 = [number, number, number];
+      const W = (a: number, b: number, y: number): V3 => { const w = frameToWorld(F, near + sU * a, b, y); return [w.x, w.y, w.z]; };
+      const WN = (na: number, nb: number, ny: number): V3 =>
+        [sU * na * F.dir.x + nb * F.turnVec.x, ny, sU * na * F.dir.z + nb * F.turnVec.z];
+      const NAN3: V3 = [NaN, NaN, NaN];
+      const uOf = (a: number) => (near + sU * a - l.uMin) / landTs;
+      // Flat-face vertices with the same texture mapping the square landing uses.
+      const topV  = (a: number, b: number): CurveVert => ({ p: W(a, b, top), n: [0, 1, 0], uv: [uOf(a), (b - vMin) / landTs], ch: NAN3 });
+      const sideV = (a: number, b: number, y: number, n: V3): CurveVert => ({ p: W(a, b, y), n, uv: [uOf(a), (top - y) / landTs], ch: NAN3 });
+      const endV  = (a: number, b: number, y: number, n: V3): CurveVert => ({ p: W(a, b, y), n, uv: [(b - vMin) / landTs, (top - y) / landTs], ch: NAN3 });
+      const quad = (A: CurveVert, B: CurveVert, C: CurveVert, Dd: CurveVert): void => { pushTri(landAcc, A, B, C); pushTri(landAcc, A, C, Dd); };
+
+      // Where flights meet the near edge.
+      const w2 = layout.width / 2;
+      const spans: { s0: number; s1: number; arriving: boolean }[] = [{ s0: (k % 2) * layout.off - w2, s1: (k % 2) * layout.off + w2, arriving: true }];
+      if (k + 1 < layout.flightsCount) spans.push({ s0: ((k + 1) % 2) * layout.off - w2, s1: ((k + 1) % 2) * layout.off + w2, arriving: false });
+      spans.sort((p, q) => p.s0 - q.s0);
+      const segs: [number, number][] = [];
+      let c = vMin;
+      for (const sp of spans) { if (sp.s0 > c + EPS) segs.push([c, Math.min(sp.s0, vMax)]); c = Math.max(c, sp.s1); }
+      if (vMax > c + EPS) segs.push([c, vMax]);
+      const spanAtMin = spans.find(sp => Math.abs(sp.s0 - vMin) < EPS);
+      const spanAtMax = spans.find(sp => Math.abs(sp.s1 - vMax) < EPS);
+
+      // One rounded edge: `fixed(out)` = its across coordinate on line q, `along(q, end)`
+      // = where line q starts / ends; `axis` = the coordinate it runs along.
+      const edge = (fixed: (out: number) => number, along: (q: number, end: boolean) => number,
+                    axis: "a" | "b", na: number, nb: number): void => {
+        const id = landAcc.charts++;
+        const base = axis === "a" ? 0 : vMin;
+        const vt = (q: number, end: boolean): CurveVert => {
+          const [up, out] = prof(q), f = fixed(out), s = along(q, end), ar = R * profAngle(q);
+          const [a, b] = axis === "a" ? [s, f] : [f, s];
+          return { p: W(a, b, top - R + R * up), n: WN(na * out, nb * out, up), uv: [(s - base) / landTs, ar / landTs], ch: [s - base, ar, id] };
+        };
+        for (let q = 0; q < N; q++) quad(vt(q, false), vt(q, true), vt(q + 1, true), vt(q + 1, false));
+      };
+      // A flat cap over the wedge between a rounded edge's end and the square corner.
+      // `at(out, up)` maps a profile point to (a, b) on the cap's plane.
+      const cap = (corner: [number, number], at: (up: number, out: number) => [number, number], n: V3): void => {
+        const cv = (a: number, b: number, y: number): CurveVert => ({ p: W(a, b, y), n, uv: [(a + b) / landTs, (top - y) / landTs], ch: NAN3 });
+        const cc = cv(corner[0], corner[1], top);
+        for (let q = 0; q < N; q++) {
+          const [u0, o0] = prof(q), [u1, o1] = prof(q + 1);
+          const p0 = at(u0, o0), p1 = at(u1, o1);
+          pushTri(landAcc, cc, cv(p0[0], p0[1], top - R + R * u0), cv(p1[0], p1[1], top - R + R * u1));
+        }
+      };
+      const out = (q: number) => prof(q)[1];
+
+      // Far edge (a = D), mitered into both sides.
+      edge(o => D - R + R * o, (q, end) => end ? vMax - R + R * out(q) : vMin + R - R * out(q), "b", 1, 0);
+      // Sides. At the near end: flush with the arriving flight, a cap against the leaving
+      // flight, or a miter into the rounded near edge.
+      for (const [bEdge, sgn, sp] of [[vMin, -1, spanAtMin], [vMax, 1, spanAtMax]] as const) {
+        edge(o => bEdge - sgn * (R - R * o), (q, end) => end ? D - R + R * out(q) : (sp ? 0 : R - R * out(q)), "a", 0, sgn);
+        if (sp && !sp.arriving) cap([0, bEdge], (_up, o) => [0, bEdge - sgn * (R - R * o)], WN(1, 0, 0));
+      }
+      // Uncovered stretches of the near edge.
+      for (const [s0, s1] of segs) {
+        const atMin = Math.abs(s0 - vMin) < EPS, atMax = Math.abs(s1 - vMax) < EPS;
+        edge(o => R - R * o, (q, end) => end ? (atMax ? vMax - R + R * out(q) : s1) : (atMin ? vMin + R - R * out(q) : s0), "b", -1, 0);
+        if (!atMin) cap([0, s0], (_up, o) => [R - R * o, s0], WN(0, 1, 0));
+        if (!atMax) cap([0, s1], (_up, o) => [R - R * o, s1], WN(0, -1, 0));
+      }
+
+      // Top: the middle, plus the near band where a flight covers the edge.
+      quad(topV(R, vMin + R), topV(D - R, vMin + R), topV(D - R, vMax - R), topV(R, vMax - R));
+      for (const sp of spans) {
+        const b0 = Math.max(sp.s0, vMin + R), b1 = Math.min(sp.s1, vMax - R);
+        if (b1 > b0 + EPS) quad(topV(0, b0), topV(R, b0), topV(R, b1), topV(0, b1));
+      }
+      // Far face and sides, up to where the rounding starts.
+      const nFar = WN(1, 0, 0), nNear = WN(-1, 0, 0);
+      quad(endV(D, vMin, bot, nFar), endV(D, vMax, bot, nFar), endV(D, vMax, top - R, nFar), endV(D, vMin, top - R, nFar));
+      for (const [bEdge, sgn] of [[vMin, -1], [vMax, 1]] as const) {
+        const n = WN(0, sgn, 0);
+        quad(sideV(0, bEdge, bot, n), sideV(D, bEdge, bot, n), sideV(D, bEdge, top - R, n), sideV(0, bEdge, top - R, n));
+      }
+      // Near face: up to the rounding where uncovered (or where a side's rounding runs
+      // past it), full height behind a flight.
+      const nearPiece = (b0: number, b1: number, yTop: number): void => {
+        if (b1 > b0 + EPS) quad(endV(0, b0, bot, nNear), endV(0, b1, bot, nNear), endV(0, b1, yTop, nNear), endV(0, b0, yTop, nNear));
+      };
+      for (const [s0, s1] of segs) nearPiece(s0, s1, top - R);
+      for (const sp of spans) {
+        const lo = sp === spanAtMin ? vMin + R : sp.s0, hi = sp === spanAtMax ? vMax - R : sp.s1;
+        nearPiece(Math.max(sp.s0, vMin), Math.min(lo, vMax), top - R);
+        nearPiece(Math.max(lo, vMin), Math.min(hi, vMax), top);
+        nearPiece(Math.max(hi, vMin), Math.min(sp.s1, vMax), top - R);
+      }
+      // Underside (flat, as the square landing).
+      const botV = (a: number, b: number): CurveVert => ({ p: W(a, b, bot), n: [0, -1, 0], uv: [uOf(a), (b - vMin) / landTs], ch: NAN3 });
+      quad(botV(0, vMin), botV(0, vMax), botV(D, vMax), botV(D, vMin));
+    };
 
     // ── One landing slab (Phase 29) ─────────────────────────────────────────
     // A box in the stairwell frame, emitted into the body accumulator so it
     // shares the tread material/overrides and stays part of the selectable
     // body mesh. Quad winding is corrected per-face because a "left" turn
     // mirrors the frame (turnVec = -right ⇒ determinant -1).
-    const emitLanding = (l: LandingSpec): void => {
+    const emitLanding = (l: LandingSpec, k: number): void => {
+      if (Rst > 0) { emitRoundedLanding(l, k); return; }
       const F = layout.frame;
       const pt = (u: number, v: number, y: number): [number, number, number] => {
         const w = frameToWorld(F, u, v, y);
@@ -527,7 +663,7 @@ export class StairBuilder {
       useLevel(levelAt(layout.flights[k].start.y));
       emitFlight(layout.flights[k].start, layout.flights[k].end, effMode, k);
     }
-    for (const l of layout.landings) { useLevel(levelAt(l.topY)); emitLanding(l); }
+    layout.landings.forEach((l, k) => { useLevel(levelAt(l.topY)); emitLanding(l, k); });
 
     const meshes: THREE.Mesh[] = [];
 
