@@ -8477,7 +8477,7 @@ const BAKE_HELP = `Baking works lights out once, ahead of time, and saves the re
 - Tick BAKED on point and spot lights that don't move, flicker or get switched by scripts
 - Press Bake lighting, then save the scene
 - Bakes walls, floors, platforms, stairs and shapes that don't move; placed objects cast shadows into it but aren't lit by it
-- Shadows are always on and soft. Light doesn't bounce off walls yet
+- Shadows are always on and soft. Light bounces once off walls, floors and ceilings, tinted by their color, so corners and undersides aren't left black. Light from the sky doesn't come in through windows yet
 - Moving a baked light puts it back to real-time until you bake again; changing a wall leaves that wall without baked light until you bake again`;
 
 function BakedLightingSection({ status, progress, bakedLights, onBake, onClear }: {

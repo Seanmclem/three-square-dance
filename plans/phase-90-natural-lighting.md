@@ -2,8 +2,9 @@
 
 > Status: **C1 + C2 SHIPPED** (v4.130.0, 2026-10-11): baked direct light with soft shadows.
 > **A SHIPPED** (v4.133.0, 2026-11-28): the shadow budget, see "What shipped" in Part A.
-> B planned; C3 (bounce and sky) and the rest of C4 not built. See "What shipped" in
-> Part C.
+> **C3 bounce SHIPPED** (v4.134.0, 2026-12-07), with a layout for thin and round parts.
+> B planned; sky light through windows and the rest of C4 not built. See "What shipped"
+> in Part C.
 > Three parts, smallest first; each ships on its own: **A** a shadow budget with lights
 > near the player, **B** lighting areas (ambient that depends on where you are), **C** baked
 > lighting (lightmaps).
@@ -185,8 +186,23 @@ away from it or not looking. Differences from the plan above:
   changed surface just shows no baked light until then. The Lights page says which.
 - **Open question 3:** placed objects are real-time lit only, but cast shadows into the bake.
 
-Not done: C3 (bounce, sky through windows), light probes for moving things, quality
-presets (open question 4).
+### What shipped (v4.134.0): bounce light, thin and round parts
+
+- **Bounce on the GPU, not rays:** the plan's hemisphere rays would be slow in JS.
+  Instead the reflected light (direct × surface color × area) is split among 768 bounce
+  lights placed on the lit surfaces in proportion to it, each shining out like a matte
+  surface with its own shadow, drawn into the image the same way as the direct light,
+  then blurred within each surface. One bounce, under 5 s for office-1 in all. No sky.
+- **Thin parts:** a long, thin flat patch lies along its length and is at least 3
+  texels across, so a slanted rail facet no longer slips between texel centers (the
+  zebra stripes).
+- **Round parts:** a mesh can bring its own continuous unwrap (`lmChart`); the stair
+  rails and posts do, so light runs around them smoothly instead of one value per facet.
+- A slanted face is one patch however it is split into triangles.
+
+Not done: sky through windows, light probes for moving things, quality presets (open
+question 4), and charts for other round parts (rounded brush edges still get one patch
+per step).
 
 ## 5. Order
 

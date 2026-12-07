@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { BakedLighting, LightDef } from "@/types";
-import { meshPatches, unwrapMesh, worldTriangles } from "./layout";
+import { meshChart, meshPatches, unwrapMesh, worldTriangles } from "./layout";
 
 // Baked lighting (Phase 90 C): puts a scene's lightmap onto its surfaces. Owned by
 // ZoneManager (editor and runtime). With no bake in the scene nothing here runs, so
@@ -142,10 +142,11 @@ export class Lightmaps {
   /** Work out the mesh's place and give it uv1 (once per mesh per bake). */
   private _place(mesh: THREE.Mesh, ref: BakedLighting, geomUse: Map<THREE.BufferGeometry, number>): MeshLightmapState {
     const tri = worldTriangles(mesh);
-    const mp = meshPatches(tri);
+    const chart = meshChart(mesh);
+    const mp = meshPatches(tri, chart);
     const rect = ref.meshes[mp.fingerprint];
     if (!rect) return { ref, ok: false };
-    const { w, h, local } = unwrapMesh(tri, mp, ref.texelsPerMeter);
+    const { w, h, local } = unwrapMesh(tri, mp, ref.texelsPerMeter, chart);
     if (w !== rect[2] || h !== rect[3]) return { ref, ok: false };
 
     // Patches don't share corners, so an indexed geometry gets its own unshared copy.

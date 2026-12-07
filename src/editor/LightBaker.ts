@@ -1,27 +1,71 @@
 import * as THREE from "three";
 import type { BakedLighting, LightDef } from "@/types";
-import { meshPatches, shelfPack, unwrapMesh, worldTriangles, type MeshPatches } from "@/world/lightmap/layout";
+import { meshChart, meshPatches, shelfPack, unwrapMesh, worldTriangles, type MeshPatches } from "@/world/lightmap/layout";
 import { lightHash } from "@/world/lightmap/Lightmaps";
 
 // Baked lighting (Phase 90 C2): renders the light of the scene's Baked lights into a
 // lightmap, on the GPU, with the same light math the game uses (three.js Lambert:
 // distance falloff, spot cones, shadows). Each surface is drawn flat into its place
 // in the image (its lightmap layout) instead of onto the screen, and the lights are
-// nudged a few centimeters per pass so the averaged shadows come out soft. Direct
-// light only: light bouncing off walls is a later step (C3).
+// nudged a few centimeters per pass so the averaged shadows come out soft.
+//
+// Bounce light (Phase 90 C3): the direct light is read back, and the light each lit
+// texel reflects (its irradiance × its surface's color × its area) is handed to a few
+// hundred small "bounce lights" placed on the lit surfaces, picked in proportion to how
+// much light they reflect. Each shines out like a matte surface does (brightest
+// straight out, nothing along the surface) with its own shadow, and is drawn into a
+// second image the same way as the direct light. A blur within each surface hides the
+// grain, and the result is added to the direct light. One bounce; no sky yet.
 
 const MAX_SIZE        = 2048;   // image side limit (16 MB on the GPU at the most)
 const START_TPM       = 16;     // texels per meter tried first (6 cm); lowered until it fits
 const SAMPLES         = 48;     // passes averaged for soft shadows
 const LIGHTS_PER_PASS = 8;      // each shadowed light reads a texture slot
 const JITTER          = 0.08;   // m, how far a light wanders between passes (shadow softness)
+const BOUNCE_LIGHTS   = 768;    // bounce lights the reflected light is split into
+const BOUNCE_NEAR     = 0.25;   // m, a bounce light stops getting brighter closer than this (no hot spots)
+const BOUNCE_BLUR     = 3;      // texels, radius of the cleanup blur within a surface
+const BOUNCE_STEPS    = 16;     // progress steps the bounce counts for (direct light: SAMPLES)
+const STEPS           = SAMPLES + BOUNCE_STEPS + 2;
 
 export interface BakeResult {
   lighting: Omit<BakedLighting, "file" | "bakedAt">;
   png:      Blob;
 }
 
-interface Surface { mesh: THREE.Mesh; tri: Float32Array; mp: MeshPatches }
+interface Surface { mesh: THREE.Mesh; tri: Float32Array; chart: Float32Array | undefined; mp: MeshPatches }
+
+const srgbToLinear = (c: number) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+
+/** A texture's average color (linear), from an 8 × 8 copy; mid grey if it can't be read. */
+const averages = new WeakMap<THREE.Texture, THREE.Color>();
+function textureAverage(tex: THREE.Texture): THREE.Color {
+  let c = averages.get(tex);
+  if (c) return c;
+  c = new THREE.Color(0.5, 0.5, 0.5);
+  try {
+    const cv = new OffscreenCanvas(8, 8);
+    const ctx = cv.getContext("2d")!;
+    ctx.drawImage(tex.image as CanvasImageSource, 0, 0, 8, 8);
+    const d = ctx.getImageData(0, 0, 8, 8).data;
+    let r = 0, g = 0, b = 0;
+    for (let i = 0; i < d.length; i += 4) { r += srgbToLinear(d[i]! / 255); g += srgbToLinear(d[i + 1]! / 255); b += srgbToLinear(d[i + 2]! / 255); }
+    c.setRGB(r / 64, g / 64, b / 64);
+  } catch { /* not drawable (still loading, compressed): grey */ }
+  averages.set(tex, c);
+  return c;
+}
+
+/** How much light a surface reflects, per color: its material's color × its texture's
+ *  average (the first material of a multi-material mesh), at most 0.9. */
+function albedoOf(mesh: THREE.Mesh): THREE.Color {
+  const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial | undefined;
+  const c = new THREE.Color(1, 1, 1);
+  if (mat?.color) c.copy(mat.color);
+  if (mat?.map?.image) c.multiply(textureAverage(mat.map));
+  c.setRGB(Math.min(c.r, 0.9), Math.min(c.g, 0.9), Math.min(c.b, 0.9));
+  return c;
+}
 
 /** Corner normals in world space, in the same order as worldTriangles. */
 function worldNormals(mesh: THREE.Mesh, tri: Float32Array): Float32Array {
@@ -94,19 +138,20 @@ export async function bakeLightmap(opts: {
   for (const mesh of opts.surfaces) {
     const tri = worldTriangles(mesh);
     if (tri.length === 0) continue;
-    const mp = meshPatches(tri);
-    if (!byHash.has(mp.fingerprint)) byHash.set(mp.fingerprint, { mesh, tri, mp });
+    const chart = meshChart(mesh);
+    const mp = meshPatches(tri, chart);
+    if (!byHash.has(mp.fingerprint)) byHash.set(mp.fingerprint, { mesh, tri, chart, mp });
   }
   const surfaces = [...byHash.values()];
   if (surfaces.length === 0) throw new Error("Nothing to bake onto (no walls, floors, platforms, stairs or shapes).");
 
   let tpm = START_TPM;
-  let layouts = surfaces.map(s => unwrapMesh(s.tri, s.mp, tpm));
+  let layouts = surfaces.map(s => unwrapMesh(s.tri, s.mp, tpm, s.chart));
   let pack = shelfPack(layouts);
   while (Math.max(pack.w, pack.h) > MAX_SIZE) {
     tpm = Math.round(tpm * Math.max(0.5, 0.95 * MAX_SIZE / Math.max(pack.w, pack.h)) * 1000) / 1000;
     if (tpm < 0.5) throw new Error("The scene is too big to bake into one image.");
-    layouts = surfaces.map(s => unwrapMesh(s.tri, s.mp, tpm));
+    layouts = surfaces.map(s => unwrapMesh(s.tri, s.mp, tpm, s.chart));
     pack = shelfPack(layouts);
   }
   const W = Math.ceil(pack.w / 4) * 4, H = Math.ceil(pack.h / 4) * 4;
@@ -133,6 +178,7 @@ export async function bakeLightmap(opts: {
 
   const scene = new THREE.Scene();
   const geometries: THREE.BufferGeometry[] = [];
+  const bakeMeshes: THREE.Mesh[] = [];
   const lighting: BakeResult["lighting"] = { width: W, height: H, scale: 1, texelsPerMeter: tpm, meshes: {}, lights: {} };
   surfaces.forEach((s, i) => {
     const lay = layouts[i]!;
@@ -147,11 +193,17 @@ export async function bakeLightmap(opts: {
     geo.setAttribute("position", new THREE.BufferAttribute(s.tri, 3));
     geo.setAttribute("normal", new THREE.BufferAttribute(worldNormals(s.mesh, s.tri), 3));
     geo.setAttribute("bakeUv", new THREE.BufferAttribute(uv, 2));
+    // For the bounce: which surface each texel is on, and how much area it stands for.
+    geo.setAttribute("bakeSurf", new THREE.BufferAttribute(new Float32Array(s.tri.length / 3).fill(i), 1));
+    const area = new Float32Array(s.tri.length / 3);
+    for (let k = 0; k < area.length; k++) area[k] = lay.texelArea[Math.floor(k / 3)]!;
+    geo.setAttribute("bakeArea", new THREE.BufferAttribute(area, 1));
     geometries.push(geo);
     const m = new THREE.Mesh(geo, unwrapMat);
     m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false;
     scene.add(m);
+    bakeMeshes.push(m);
   });
   for (const o of opts.occluders) {
     o.updateWorldMatrix(true, false);
@@ -212,7 +264,7 @@ export async function bakeLightmap(opts: {
           renderer.render(scene, camera);
         }
       });
-      opts.onProgress?.((s + 1) / (SAMPLES + 2));
+      opts.onProgress?.((s + 1) / STEPS);
       await yieldTask();   // let the editor draw a frame
     }
 
@@ -226,6 +278,18 @@ export async function bakeLightmap(opts: {
       covered[i] = 1;
       for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.max(0, THREE.DataUtils.fromHalfFloat(half[i * 4 + c]!));
     }
+    // ── Bounce light, added to the direct light ──
+    const bounce = await bakeBounce({
+      renderer, scene, camera, W, H, direct: rgb, bakeMeshes, occluders: opts.occluders,
+      albedo: surfaces.map(s => albedoOf(s.mesh)),
+      lightsOff: () => { for (const { l } of bakeLights) l.visible = false; },
+      onPass: (k, n) => opts.onProgress?.((SAMPLES + (k + 1) / n * BOUNCE_STEPS) / STEPS),
+    });
+    if (bounce) for (let i = 0; i < W * H; i++) {
+      if (!covered[i]) continue;
+      for (let c = 0; c < 3; c++) rgb[i * 3 + c] = rgb[i * 3 + c]! + bounce[i * 3 + c]!;
+    }
+
     // Texels a patch only partly covers were never drawn; filtering reads them, so
     // grow each patch outward a few texels (the padding around every patch).
     for (let pass = 0; pass < 3; pass++) {
@@ -245,7 +309,7 @@ export async function bakeLightmap(opts: {
       }
       for (const i of add) covered[i] = 1;
     }
-    opts.onProgress?.((SAMPLES + 1) / (SAMPLES + 2));
+    opts.onProgress?.((STEPS - 1) / STEPS);
 
     // Scale: white = the 99.5th percentile, so a few hot texels right at a bulb
     // don't flatten the rest into the dark end of 8 bits.
@@ -274,5 +338,203 @@ export async function bakeLightmap(opts: {
     unwrapMat.dispose();
     occluderMat.dispose();
     for (const { l } of bakeLights) l.dispose();
+  }
+}
+
+/** Bounce lights in one pass: each reads a shadow texture, like the direct lights. */
+const BOUNCE_PER_PASS = 8;
+
+/**
+ * The first bounce, as irradiance per texel (same layout as `direct`), or null when
+ * nothing is lit or the GPU can't hold full-precision positions. Leaves `scene` with
+ * its surfaces back on their bake material and the bounce lights removed.
+ */
+async function bakeBounce(o: {
+  renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.Camera;
+  W: number; H: number; direct: Float32Array;
+  bakeMeshes: THREE.Mesh[]; occluders: THREE.Mesh[]; albedo: THREE.Color[];
+  lightsOff: () => void;
+  onPass: (k: number, n: number) => void;
+}): Promise<Float32Array | null> {
+  const { renderer, scene, camera, W, H, direct, bakeMeshes, albedo } = o;
+  if (!renderer.extensions.has("EXT_color_buffer_float")) {
+    console.warn("[lightmap] this GPU can't render full-precision positions; baked without bounce light");
+    return null;
+  }
+  const N = W * H;
+  const restoreMat = bakeMeshes[0]?.material as THREE.Material;
+  o.lightsOff();
+
+  // ── Each texel's position, surface, facing and area (the G-buffer) ──
+  const gbufMat = new THREE.ShaderMaterial({
+    uniforms: { mode: { value: 0 } },
+    vertexShader: `attribute vec2 bakeUv; attribute float bakeSurf; attribute float bakeArea;
+      varying vec3 vP; varying vec3 vN; varying float vS; varying float vA;
+      void main() { vP = position; vN = normal; vS = bakeSurf; vA = bakeArea; gl_Position = vec4(bakeUv * 2.0 - 1.0, 0.0, 1.0); }`,
+    fragmentShader: `uniform int mode; varying vec3 vP; varying vec3 vN; varying float vS; varying float vA;
+      void main() { gl_FragColor = mode == 0 ? vec4(vP, vS + 1.0) : vec4(normalize(vN), vA); }`,
+    side: THREE.DoubleSide, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+  });
+  const gRt = new THREE.WebGLRenderTarget(W, H, {
+    type: THREE.FloatType, depthBuffer: false, generateMipmaps: false,
+    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+  });
+  const pos = new Float32Array(N * 4), nrm = new Float32Array(N * 4);
+  const prevTarget = renderer.getRenderTarget(), prevAuto = renderer.autoClear;
+  const prevColor = renderer.getClearColor(new THREE.Color()), prevAlpha = renderer.getClearAlpha();
+  const prevShadows = renderer.shadowMap.enabled, prevShadowAuto = renderer.shadowMap.autoUpdate;
+  const occVisible = o.occluders.length ? scene.children.filter(c => !bakeMeshes.includes(c as THREE.Mesh) && (c as THREE.Mesh).isMesh) : [];
+  const vpls: THREE.SpotLight[] = [];
+  const bounceRt = new THREE.WebGLRenderTarget(W, H, {
+    type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false,
+    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+  });
+  const bounceMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  try {
+    renderer.setRenderTarget(gRt);
+    renderer.setClearColor(0x000000, 0);
+    renderer.autoClear = false;
+    for (const m of bakeMeshes) m.material = gbufMat;
+    for (const m of occVisible) m.visible = false;
+    for (const [mode, out] of [[0, pos], [1, nrm]] as const) {
+      gbufMat.uniforms.mode!.value = mode;
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.readRenderTargetPixels(gRt, 0, 0, W, H, out);
+    }
+    for (const m of occVisible) m.visible = true;
+
+    // ── Where the light gets reflected: pick bounce lights in proportion to it ──
+    const flux = new Float32Array(N * 3);
+    const cdf = new Float64Array(N);
+    let total = 0;
+    for (let i = 0; i < N; i++) {
+      const sid = pos[i * 4 + 3]!;
+      if (sid > 0) {
+        const al = albedo[Math.round(sid) - 1]!, a = nrm[i * 4 + 3]!;
+        flux[i * 3]     = al.r * direct[i * 3]!     * a;
+        flux[i * 3 + 1] = al.g * direct[i * 3 + 1]! * a;
+        flux[i * 3 + 2] = al.b * direct[i * 3 + 2]! * a;
+        total += flux[i * 3] + flux[i * 3 + 1] + flux[i * 3 + 2];
+      }
+      cdf[i] = total;
+    }
+    if (!(total > 0)) return null;
+    // Stratified picks: one per equal slice of the total, so bright areas get many.
+    const picks: number[] = [];
+    for (let k = 0; k < BOUNCE_LIGHTS; k++) {
+      const x = (k + Math.random()) / BOUNCE_LIGHTS * total;
+      let lo = 0, hi = N - 1;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (cdf[mid]! < x) lo = mid + 1; else hi = mid; }
+      picks.push(lo);
+    }
+
+    // ── Draw the bounce lights into the bounce image ──
+    // A matte surface sends light out brightest straight ahead, falling off with the
+    // cosine and nothing along the surface: the spot cone is swapped for that, and the
+    // falloff stops growing inside BOUNCE_NEAR so a light on a wall doesn't burn a spot
+    // into the corner next to it.
+    const pars = THREE.ShaderChunk.lights_pars_begin;
+    const parsBounce = pars
+      .replace("max( pow( lightDistance, decayExponent ), 0.01 )", "max( pow( lightDistance, decayExponent ), bakeNear2 )")
+      .replace("return smoothstep( coneCosine, penumbraCosine, angleCosine );", "return max( angleCosine, 0.0 );");
+    if (parsBounce.split("bakeNear2").length !== 2 || !parsBounce.includes("max( angleCosine, 0.0 )")) {
+      console.warn("[lightmap] three.js light code changed; baked without bounce light");
+      return null;
+    }
+    bounceMat.depthTest = false;
+    bounceMat.depthWrite = false;
+    bounceMat.blending = THREE.CustomBlending;
+    bounceMat.blendSrc = THREE.OneFactor;
+    bounceMat.blendDst = THREE.OneFactor;
+    bounceMat.blendEquation = THREE.AddEquation;
+    bounceMat.onBeforeCompile = shader => {
+      shader.vertexShader = "attribute vec2 bakeUv;\n"
+        + shader.vertexShader.replace(/}\s*$/, "\tgl_Position = vec4(bakeUv * 2.0 - 1.0, 0.0, 1.0);\n}");
+      shader.fragmentShader = `uniform float bakeNear2;\n`
+        + shader.fragmentShader
+          .replace("#include <lights_pars_begin>", parsBounce)
+          .replace(/}\s*$/, "\tgl_FragColor = vec4(gl_FragColor.rgb * PI, 0.0);\n}");
+      shader.uniforms.bakeNear2 = { value: BOUNCE_NEAR * BOUNCE_NEAR };
+    };
+    bounceMat.customProgramCacheKey = () => "lightmap-bounce";
+    for (const m of bakeMeshes) m.material = bounceMat;
+    for (let k = 0; k < BOUNCE_PER_PASS; k++) {
+      const l = new THREE.SpotLight(0xffffff, 0, 0, THREE.MathUtils.degToRad(85), 0, 2);
+      l.castShadow = true;
+      l.shadow.mapSize.set(512, 512);
+      l.shadow.bias = -0.0005;
+      l.shadow.normalBias = 0.02;
+      l.shadow.camera.near = 0.02;
+      l.shadow.camera.far = 60;
+      scene.add(l, l.target);
+      vpls.push(l);
+    }
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = true;
+    renderer.setRenderTarget(bounceRt);
+    renderer.clear();
+    const passes = Math.ceil(picks.length / BOUNCE_PER_PASS);
+    const share = 1 / picks.length;
+    for (let pass = 0; pass < passes; pass++) {
+      for (let k = 0; k < BOUNCE_PER_PASS; k++) {
+        const l = vpls[k]!;
+        const i = picks[pass * BOUNCE_PER_PASS + k];
+        if (i === undefined) { l.intensity = 0; continue; }
+        const w = (flux[i * 3]! + flux[i * 3 + 1]! + flux[i * 3 + 2]!) / total;   // chance it was picked
+        // Its share of the reflected light, as a matte emitter's peak intensity (flux / π).
+        const r = flux[i * 3]! / w * share / Math.PI, g = flux[i * 3 + 1]! / w * share / Math.PI, b = flux[i * 3 + 2]! / w * share / Math.PI;
+        const peak = Math.max(r, g, b, 1e-12);
+        l.color.setRGB(r / peak, g / peak, b / peak);
+        l.intensity = peak;
+        const nx = nrm[i * 4]!, ny = nrm[i * 4 + 1]!, nz = nrm[i * 4 + 2]!;
+        l.position.set(pos[i * 4]! + nx * 0.02, pos[i * 4 + 1]! + ny * 0.02, pos[i * 4 + 2]! + nz * 0.02);
+        l.target.position.set(l.position.x + nx, l.position.y + ny, l.position.z + nz);
+        l.target.updateMatrixWorld();
+      }
+      renderer.render(scene, camera);
+      if (pass % 4 === 3) { o.onPass(pass, passes); renderer.setRenderTarget(prevTarget); await yieldTask(); renderer.setRenderTarget(bounceRt); }
+    }
+    const half = new Uint16Array(N * 4);
+    renderer.readRenderTargetPixels(bounceRt, 0, 0, W, H, half);
+    const raw = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) raw[i * 3 + c] = Math.max(0, THREE.DataUtils.fromHalfFloat(half[i * 4 + c]!));
+    await yieldTask();
+
+    // ── Cleanup blur: average with nearby texels on the same surface facing the same way ──
+    const out = new Float32Array(N * 3);
+    const R = BOUNCE_BLUR;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, sid = pos[i * 4 + 3]!;
+      if (!(sid > 0)) continue;
+      const nx = nrm[i * 4]!, ny = nrm[i * 4 + 1]!, nz = nrm[i * 4 + 2]!;
+      let n = 0, r = 0, g = 0, b = 0;
+      for (let dy = -R; dy <= R; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= H) continue;
+        for (let dx = -R; dx <= R; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= W) continue;
+          const j = yy * W + xx;
+          if (pos[j * 4 + 3] !== sid) continue;
+          if (nx * nrm[j * 4]! + ny * nrm[j * 4 + 1]! + nz * nrm[j * 4 + 2]! < 0.8) continue;
+          n++; r += raw[j * 3]!; g += raw[j * 3 + 1]!; b += raw[j * 3 + 2]!;
+        }
+      }
+      out[i * 3] = r / n; out[i * 3 + 1] = g / n; out[i * 3 + 2] = b / n;
+    }
+    return out;
+  } finally {
+    renderer.setRenderTarget(prevTarget);
+    renderer.autoClear = prevAuto;
+    renderer.setClearColor(prevColor, prevAlpha);
+    renderer.shadowMap.enabled = prevShadows;
+    renderer.shadowMap.autoUpdate = prevShadowAuto;
+    for (const m of bakeMeshes) m.material = restoreMat;
+    for (const l of vpls) { scene.remove(l, l.target); l.dispose(); }
+    gbufMat.dispose();
+    bounceMat.dispose();
+    gRt.dispose();
+    bounceRt.dispose();
   }
 }

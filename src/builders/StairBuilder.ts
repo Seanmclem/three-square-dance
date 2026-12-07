@@ -509,10 +509,13 @@ export class StairBuilder {
       // length), so a texture's grain runs along the rail. ConvexGeometry has no UVs
       // and is non-indexed, so each triangle is mapped on its own: faces across the
       // bar's axis (end caps, miter cuts) get a flat map, and a side triangle that
-      // straddles the angle seam is unwrapped onto one side of it.
+      // straddles the angle seam is unwrapped onto one side of it. The sides' map is
+      // also the bar's lightmap unwrap (lmChart, one continuous strip, so baked light
+      // runs smoothly around the bar); the ends are left to the flat lightmap layout.
       const railUVs = (geo: THREE.BufferGeometry, axis: THREE.Vector3, b1: THREE.Vector3, b2: THREE.Vector3): void => {
         const pos = geo.attributes.position, nrm = geo.attributes.normal;
         const uv = new Float32Array(pos.count * 2);
+        const chart = new Float32Array(pos.count * 2).fill(NaN);
         const p = new THREE.Vector3(), n = new THREE.Vector3();
         for (let t = 0; t + 2 < pos.count; t += 3) {
           n.set(0, 0, 0);
@@ -528,9 +531,13 @@ export class StairBuilder {
           }
           if (cap) continue;
           const wrap = Math.max(...ang) - Math.min(...ang) > Math.PI;
-          for (let k = 0; k < 3; k++) uv[(t + k) * 2 + 1] = (wrap && ang[k] < 0 ? ang[k] + 2 * Math.PI : ang[k]) * SEC_R;
+          for (let k = 0; k < 3; k++) {
+            uv[(t + k) * 2 + 1] = (wrap && ang[k] < 0 ? ang[k] + 2 * Math.PI : ang[k]) * SEC_R;
+            chart[(t + k) * 2] = uv[(t + k) * 2]!; chart[(t + k) * 2 + 1] = uv[(t + k) * 2 + 1]!;
+          }
         }
         geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+        geo.setAttribute("lmChart", new THREE.BufferAttribute(chart, 2));
       };
       // Posts: 8-sided prisms (CylinderGeometry's side normals are already
       // smooth, so they shade round out of the box). Their 0..1 UVs become meters
@@ -539,8 +546,15 @@ export class StairBuilder {
       const postR = (postT / 2) / Math.cos(Math.PI / 8);
       const postGeo = (): THREE.BufferGeometry => {
         const geo = new THREE.CylinderGeometry(postR, postR, handrailH, 8);
-        const uv = geo.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * handrailH, uv.getX(i) * 2 * Math.PI * postR);
+        const uv = geo.attributes.uv, nrm = geo.attributes.normal;
+        // The sides' meter UVs double as the post's lightmap unwrap (see railUVs); the
+        // caps (normals straight up or down) are left to the flat layout.
+        const chart = new Float32Array(uv.count * 2).fill(NaN);
+        for (let i = 0; i < uv.count; i++) {
+          uv.setXY(i, uv.getY(i) * handrailH, uv.getX(i) * 2 * Math.PI * postR);
+          if (Math.abs(nrm.getY(i)) < 0.5) { chart[i * 2] = uv.getX(i); chart[i * 2 + 1] = uv.getY(i); }
+        }
+        geo.setAttribute("lmChart", new THREE.BufferAttribute(chart, 2));
         return geo;
       };
 
