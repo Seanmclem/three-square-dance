@@ -12,9 +12,9 @@
         "y": 17.34,
         "z": -34.3
       },
-      "radius": 15.177052535596083,
+      "radius": 55.17705253559608,
       "phi": 1.45,
-      "theta": 31.76137061475113
+      "theta": 38.04455592193072
     }
   },
   "world": {
@@ -24,7 +24,7 @@
     },
     "ambientLight": {
       "color": "#aabbcc",
-      "intensity": 0.5
+      "intensity": 0.15
     },
     "sunLight": {
       "color": "#fff4e0",
@@ -49,11 +49,11 @@
       },
       "facingDeg": 0
     },
-    "envIntensity": 1,
+    "envIntensity": 0.3,
     "bakedLighting": {
       "width": 1492,
       "height": 1620,
-      "scale": 10.59,
+      "scale": 21.25,
       "texelsPerMeter": 16,
       "meshes": {
         "10xvrwwnp7bf3": [
@@ -1078,14 +1078,15 @@
         ]
       },
       "lights": {
-        "light_5a1c0e01": "point|-30.8000|2.6000|-26.1300|#ffd9a0|30.0000|8.0000|30.0000|90.0000|0.0000",
-        "light_71ec1352": "point|-30.9500|7.3800|-34.0500|#ffd9a0|30.0000|8.0000|30.0000|90.0000|0.0000",
-        "light_7f04c056": "point|-30.8000|10.7400|-26.1300|#ffd9a0|30.0000|8.0000|30.0000|90.0000|0.0000",
-        "light_0adeb658": "point|-30.6700|17.3400|-34.3000|#ffd9a0|30.0000|8.0000|30.0000|90.0000|0.0000"
+        "light_5a1c0e01": "point|-30.8000|2.6000|-26.1300|#ffd9a0|60.0000|10.0000|30.0000|90.0000|0.0000",
+        "light_71ec1352": "point|-30.9500|7.3800|-34.0500|#ffd9a0|60.0000|10.0000|30.0000|90.0000|0.0000",
+        "light_7f04c056": "point|-30.8000|10.7400|-26.1300|#ffd9a0|60.0000|10.0000|30.0000|90.0000|0.0000",
+        "light_0adeb658": "point|-30.6700|17.3400|-34.3000|#ffd9a0|60.0000|10.0000|30.0000|90.0000|0.0000"
       },
-      "file": "lightmaps/office-1.a33d46.png",
-      "bakedAt": "2026-12-07T15:55:56.965Z"
-    }
+      "file": "lightmaps/office-1.f409db.png",
+      "bakedAt": "2026-12-07T15:59:45.847Z"
+    },
+    "lightingQuality": "fast"
   },
   "terrain": null,
   "zones": [
@@ -1772,8 +1773,8 @@
           },
           "kind": "point",
           "color": "#ffd9a0",
-          "intensity": 30,
-          "range": 8,
+          "intensity": 60,
+          "range": 10,
           "castShadow": true,
           "staticShadow": true,
           "baked": true
@@ -1788,8 +1789,8 @@
           },
           "kind": "point",
           "color": "#ffd9a0",
-          "intensity": 30,
-          "range": 8,
+          "intensity": 60,
+          "range": 10,
           "castShadow": true,
           "staticShadow": true,
           "baked": true
@@ -1804,8 +1805,8 @@
           },
           "kind": "point",
           "color": "#ffd9a0",
-          "intensity": 30,
-          "range": 8,
+          "intensity": 60,
+          "range": 10,
           "castShadow": true,
           "staticShadow": true,
           "baked": true
@@ -1820,8 +1821,8 @@
           },
           "kind": "point",
           "color": "#ffd9a0",
-          "intensity": 30,
-          "range": 8,
+          "intensity": 60,
+          "range": 10,
           "castShadow": true,
           "staticShadow": true,
           "baked": true
