@@ -1769,9 +1769,9 @@
           "id": "light_5a1c0e01",
           "label": "Stairwell light 1 (ground)",
           "position": {
-            "x": -30.8,
+            "x": -30.85,
             "y": 2.6,
-            "z": -26.13
+            "z": -25.75
           },
           "kind": "point",
           "color": "#ffd9a0",
@@ -1783,11 +1783,11 @@
         },
         {
           "id": "light_71ec1352",
-          "label": "Stairwell light 2",
+          "label": "Stairwell light 2 (landing 1)",
           "position": {
-            "x": -30.95,
-            "y": 7.38,
-            "z": -34.05
+            "x": -30.85,
+            "y": 5.5,
+            "z": -34.25
           },
           "kind": "point",
           "color": "#ffd9a0",
@@ -1799,11 +1799,11 @@
         },
         {
           "id": "light_7f04c056",
-          "label": "Stairwell light 3",
+          "label": "Stairwell light 3 (landing 2)",
           "position": {
-            "x": -30.8,
-            "y": 10.74,
-            "z": -26.13
+            "x": -30.85,
+            "y": 8.5,
+            "z": -25.75
           },
           "kind": "point",
           "color": "#ffd9a0",
@@ -1815,11 +1815,43 @@
         },
         {
           "id": "light_0adeb658",
-          "label": "Stairwell light 4 (top)",
+          "label": "Stairwell light 4 (landing 3)",
           "position": {
-            "x": -30.67,
+            "x": -30.85,
+            "y": 11.5,
+            "z": -34.25
+          },
+          "kind": "point",
+          "color": "#ffd9a0",
+          "intensity": 60,
+          "range": 10,
+          "castShadow": true,
+          "staticShadow": true,
+          "baked": true
+        },
+        {
+          "id": "light_5a1c0e05",
+          "label": "Stairwell light 5 (landing 4)",
+          "position": {
+            "x": -30.85,
+            "y": 14.5,
+            "z": -25.75
+          },
+          "kind": "point",
+          "color": "#ffd9a0",
+          "intensity": 60,
+          "range": 10,
+          "castShadow": true,
+          "staticShadow": true,
+          "baked": true
+        },
+        {
+          "id": "light_5a1c0e06",
+          "label": "Stairwell light 6 (top)",
+          "position": {
+            "x": -30.85,
             "y": 17.34,
-            "z": -34.3
+            "z": -34.25
           },
           "kind": "point",
           "color": "#ffd9a0",
@@ -1873,6 +1905,14 @@
                 {
                   "type": "light_on",
                   "targetId": "light_0adeb658"
+                },
+                {
+                  "type": "light_on",
+                  "targetId": "light_5a1c0e05"
+                },
+                {
+                  "type": "light_on",
+                  "targetId": "light_5a1c0e06"
                 }
               ],
               "oneShot": false
@@ -1903,6 +1943,14 @@
                 {
                   "type": "light_off",
                   "targetId": "light_0adeb658"
+                },
+                {
+                  "type": "light_off",
+                  "targetId": "light_5a1c0e05"
+                },
+                {
+                  "type": "light_off",
+                  "targetId": "light_5a1c0e06"
                 }
               ],
               "oneShot": false
