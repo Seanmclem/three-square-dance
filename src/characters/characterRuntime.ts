@@ -4,6 +4,7 @@ import { BUILT_IN_MOVES, legacyGuess } from "./autoFill";
 import { layerClips, mixClip, type MixRig } from "./mix";
 import type { AimPoses } from "./partLayers";
 import type { CharacterDef, CharacterMove, LocomotionState, PlayerFeel, PlayerSettings } from "@/types";
+import { CHARACTER_STAT_KEYS } from "@/types";
 
 /**
  * Phase 86: loading a character: its model plus the clips it borrows from other files
@@ -202,9 +203,11 @@ export function clipSpeedOf(def: Pick<CharacterDef, "moves">, clipName: string):
  * slot the character sets replaces the game's (footstep = sound + volume + variants +
  * wobble; jump; land; stride); a FEEL switch is off when either turns it off.
  */
-export function playerSettingsWithCharacter(settings: PlayerSettings, def: Pick<CharacterDef, "sounds" | "feel">): PlayerSettings {
+export function playerSettingsWithCharacter(settings: PlayerSettings, def: Pick<CharacterDef, "sounds" | "feel" | "stats">): PlayerSettings {
   const s = def.sounds ?? {};
   const out: PlayerSettings = { ...settings };
+  // Its own movement and camera: each value it sets wins.
+  for (const k of CHARACTER_STAT_KEYS) if (def.stats?.[k] !== undefined) (out as unknown as Record<string, unknown>)[k] = def.stats[k];
   if (s.footstepSound) {
     out.footstepSound = s.footstepSound; out.footstepVolume = s.footstepVolume;
     out.footstepVariants = s.footstepVariants; out.footstepPitchWobble = s.footstepPitchWobble;

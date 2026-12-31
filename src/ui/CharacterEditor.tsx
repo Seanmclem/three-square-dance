@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { AssetDef, BodyPart, CharacterDef, CharacterMove, CharacterSounds, PlayerFeel, PlayerSettings } from "@/types";
+import type { AssetDef, BodyPart, CharacterDef, CharacterMove, CharacterSounds, CharacterStats, PlayerFeel, PlayerSettings } from "@/types";
 import type { CharacterStage, StageClip, StagePlayback } from "@/characters/CharacterStage";
 import { rigOfAsset } from "@/characters/CharacterStage";
 import { rigOverlap } from "@/characters/rig";
@@ -40,6 +40,19 @@ function SpeedField({ label: name, value, disabled, onChange }: { label: string;
       value={text}
       onChange={e => { setText(e.target.value); const v = parseFloat(e.target.value); if (e.target.value === "") onChange(undefined); else if (v > 0) onChange(v); }}
       style={{ ...INPUT, width: 40, minWidth: 0, padding: "3px 4px", opacity: disabled ? 0.35 : 1 }} />
+  );
+}
+
+/** A MOVEMENT + CAMERA value: its own text while typing; empty = the game's (shown as the
+ *  placeholder), a number at or above `min` is saved as you type. */
+function StatField({ label, value, game, min, step, onChange }: { label: string; value?: number; game: number; min: number; step: number; onChange: (v: number | undefined) => void }) {
+  const [text, setText] = useState(value != null ? String(value) : "");
+  useEffect(() => { setText(t => (t === "" ? undefined : parseFloat(t)) === value ? t : value != null ? String(value) : ""); }, [value]);
+  return (
+    <input aria-label={label} type="number" min={min} step={step} placeholder={String(+game.toFixed(2))}
+      title={`Empty = the game's (${+game.toFixed(2)})`} value={text}
+      onChange={e => { setText(e.target.value); const v = parseFloat(e.target.value); if (e.target.value === "") onChange(undefined); else if (v >= min) onChange(v); }}
+      style={{ ...INPUT, width: 64, minWidth: 0, color: value != null ? C.text : C.text2 }} />
   );
 }
 
@@ -102,6 +115,11 @@ export function CharacterEditor({ draft, onChange, stage, assets, onTryIt, playe
     const next: Record<string, unknown> = { ...draft.sounds, ...patch };
     for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
     onChange({ ...draft, sounds: Object.keys(next).length ? next as CharacterSounds : undefined });
+  };
+  const setStats = (patch: Partial<CharacterStats>) => {
+    const next: Record<string, unknown> = { ...draft.stats, ...patch };
+    for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
+    onChange({ ...draft, stats: Object.keys(next).length ? next as CharacterStats : undefined });
   };
   const setFeel = (patch: Partial<PlayerFeel>) => {
     const next: PlayerFeel = { ...draft.feel, ...patch };
@@ -207,8 +225,10 @@ export function CharacterEditor({ draft, onChange, stage, assets, onTryIt, playe
   // Phase 87: the move whose timeline is open (click a move's name), and the ground speed the
   // game moves at for walk / run (what the feet have to keep up with).
   const [openMove, setOpenMove] = useState<string | null>(null);
+  // The speeds this character moves at as the player: its own MOVEMENT values, else the game's.
+  const walkSpeed = draft.stats?.moveSpeed ?? playerSettings.moveSpeed;
   const gameSpeedFor = (m: string): number | null =>
-    m === "walk" ? playerSettings.moveSpeed : m === "run" ? playerSettings.moveSpeed * (playerSettings.runMultiplier ?? 1) : null;
+    m === "walk" ? walkSpeed : m === "run" ? walkSpeed * (draft.stats?.runMultiplier ?? playerSettings.runMultiplier ?? 1) : null;
   const clipOptions: SearchOption[] = sources.flatMap(src => clips.filter(c => c.source === src).map(c => ({
     value: `${src === draft.modelAssetId ? "" : src}::${c.name}`, label: c.name, group: assetLabel(src), hint: c.loop ? "loop" : "once" })));
   const moveNames = useMemo(() => [...BUILT_IN_MOVES, ...Object.keys(draft.moves).filter(m => !(BUILT_IN_MOVES as readonly string[]).includes(m))], [draft.moves]);
@@ -404,6 +424,36 @@ export function CharacterEditor({ draft, onChange, stage, assets, onTryIt, playe
           </div>
           <span style={{ color: C.muted, fontSize: 10, lineHeight: 1.4 }}>
             Pick a clip on the left, then ◀ on a move to use it. The engine plays idle, walk, run, jump, in air, land and climb for the player by itself; scripts can play any move. The number is the move's SPEED (1 = as made).
+          </span>
+        </div>
+        <div data-character-stats style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6, borderTop: `1px solid ${C.line}` }}>
+          <span style={LBL}>MOVEMENT + CAMERA</span>
+          {([
+            ["MOVE SPEED", "moveSpeed", playerSettings.moveSpeed, 0.5, 0.5, "m/s"],
+            ["RUN ×", "runMultiplier", playerSettings.runMultiplier ?? 1, 1, 0.1, "× move speed while running"],
+            ["JUMP HEIGHT", "jumpHeight", playerSettings.jumpHeight, 0.1, 0.1, ""],
+            ["CAM DISTANCE", "thirdPersonDistance", playerSettings.thirdPersonDistance, 0.5, 0.5, "m behind"],
+            ["CAM HEIGHT", "thirdPersonHeight", playerSettings.thirdPersonHeight, 0, 0.5, "m above"],
+            ["CAM TILT", "thirdPersonPitch", playerSettings.thirdPersonPitch ?? 0, 0, 1, "° down"],
+          ] as const).map(([name, key, game, min, step, unit]) => (
+            <div key={key} style={{ display: "grid", gridTemplateColumns: "92px 64px 1fr", alignItems: "center", gap: 4 }}>
+              <span style={{ color: C.text, fontSize: 11, fontFamily: "monospace" }}>{name}</span>
+              <StatField label={name} value={draft.stats?.[key]} game={game} min={min} step={step} onChange={v => setStats({ [key]: v })} />
+              <span style={{ color: C.text2, fontSize: 11 }}>{unit}</span>
+            </div>
+          ))}
+          <div style={{ display: "grid", gridTemplateColumns: "92px 1fr", alignItems: "center", gap: 4 }}>
+            <span style={{ color: C.text, fontSize: 11, fontFamily: "monospace" }}>HOLD JUMP</span>
+            <select aria-label="Hold jump to go higher" style={INPUT}
+              value={draft.stats?.variableJump === undefined ? "" : draft.stats.variableJump ? "on" : "off"}
+              onChange={e => setStats({ variableJump: e.target.value === "" ? undefined : e.target.value === "on" })}>
+              <option value="">game's ({playerSettings.variableJump !== false ? "on" : "off"})</option>
+              <option value="on">on: tap = short hop</option>
+              <option value="off">off: always full height</option>
+            </select>
+          </div>
+          <span style={{ color: C.muted, fontSize: 10, lineHeight: 1.4 }}>
+            As the player, the character moves and is framed with these; any left empty use the game's (player settings, Movement and Camera). The grey number is the game's.
           </span>
         </div>
         <div data-character-sounds style={{ padding: "10px 12px", display: "flex", flexDirection: "column", gap: 6, borderTop: `1px solid ${C.line}` }}>

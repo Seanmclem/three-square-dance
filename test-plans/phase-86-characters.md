@@ -110,3 +110,21 @@ Harness with the temp asset library (UAL1 / UAL2 / Mannequin_F), real clicks:
       keeps the model; CHANGE MODEL keeps only same-name clips (land); AUTO FILL fills the rest.
 - [ ] By hand: the swapped character as the player in Play; a placed one rebuilding with
       the new model.
+
+## Movement + camera on a character (v4.132.0)
+
+Re-run 2026-12-31 on throwaway harnesses, on the build that also has v4.133 to v4.135.1.
+
+- [x] Regression recording SAME, last commit without this change vs with it (player + crab
+      1557 frames, ladder 272 frames): no character in the content sets these values.
+- [x] Bunny, MOVEMENT + CAMERA: an empty MOVE SPEED shows the game's 6 in grey. MOVE SPEED 9,
+      JUMP HEIGHT 3, CAM DISTANCE 8, HOLD JUMP off; RUN × typed and emptied again. Save writes
+      just those four to `stats`; the rest of the character and the game's settings are unchanged.
+- [x] In Play the player has 9 / 3 / 8 / no hold jump, with run 1.4 and camera height 0.8
+      still the game's; walking peaks at 9.00 m/s.
+- [x] The move timeline's feet check uses the character's own speed: at 9 instead of 6 the
+      walk note goes from "feet slide 57%" to 72%.
+- [x] Player settings: the Movement page names MOVE SPEED, JUMP HEIGHT and hold jump (not
+      RUN); the Camera page names CAMERA DISTANCE only; no note when nothing is set.
+- [ ] By hand: how a slow, heavy character and a quick, small one feel; the play window
+      (top-bar Play) and an exported game using the character's values.

@@ -109,7 +109,10 @@ Quaternius's Universal Animation Library on either mannequin), which clip each m
 and KEEP IN PLACE (on by default: root-motion clips stay under the character), plus each
 move's SPEED, its own footstep / jump / land sounds and its FEEL switches (v4.116.0; unset
 sounds use the game's, a FEEL effect plays only when both the character and the game's Feel
-page allow it). Phase 87 (v4.118.0) adds a timeline per move: feet checked against the
+page allow it). A character can also bring its own MOVEMENT + CAMERA (`CharacterDef.stats`:
+move speed, run multiplier, jump height, hold-jump, third-person camera distance, height and
+tilt; each unset one is the game's; the spawn point's Movement and Camera pages name the ones
+the player's character sets). Phase 87 (v4.118.0) adds a timeline per move: feet checked against the
 game's speed (MATCH FEET, FIND A CLIP THAT FITS), footsteps on touchdown (or your own
 STEPS), LAYERS that mix another clip onto a body part, and HANDOFFS (blend time per pair of
 moves). See `public/docs/characters.html#timeline`. The walkthrough tying characters to

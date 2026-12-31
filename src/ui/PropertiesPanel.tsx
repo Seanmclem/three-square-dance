@@ -6805,8 +6805,23 @@ function SpawnSettingsView({
     </div>
   );
 
+  // The player's character can bring its own movement / camera (CharacterDef.stats): say so
+  // on these pages, since its values win over the fields here.
+  const statsChar = settings.characterId ? uiCharacters().find(c => c.id === settings.characterId) : undefined;
+  const STAT_NAMES: Record<string, string> = { moveSpeed: "MOVE SPEED", runMultiplier: "RUN SPEED ×", jumpHeight: "JUMP HEIGHT", variableJump: "hold jump",
+    thirdPersonDistance: "CAMERA DISTANCE", thirdPersonHeight: "CAMERA HEIGHT", thirdPersonPitch: "CAMERA ANGLE" };
+  const charOverrides = (keys: string[]) => {
+    const set = keys.filter(k => (statsChar?.stats as Record<string, unknown> | undefined)?.[k] !== undefined);
+    return set.length ? (
+      <div data-character-overrides style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid rgba(255,184,107,0.4)", background: "rgba(255,184,107,0.08)", color: "#dde3f0", fontSize: 11, lineHeight: 1.5 }}>
+        The player's character <b>{statsChar!.name}</b> sets its own {set.map(k => STAT_NAMES[k]).join(", ")}: its values win over these. Change them in the character editor (MOVEMENT + CAMERA).
+      </div>
+    ) : null;
+  };
+
   if (screen === "spawn-movement") return (
     <div style={PAGE}>
+      {charOverrides(["moveSpeed", "runMultiplier", "jumpHeight", "variableJump"])}
       {numField("MOVE SPEED", "moveSpeed", 0.5)}
       {numField("RUN SPEED ×", "runMultiplier", 0.1, 1,
         "Running multiplies MOVE SPEED by this while the player holds Shift, or pushes the move stick (gamepad / touch) nearly all the way. 1 = no running (the default). Try 1.4. Jump HEIGHT does not change, but a running jump travels further (same air time, more speed), so gaps must be built for one or the other.")}
@@ -6828,6 +6843,7 @@ function SpawnSettingsView({
 
   if (screen === "spawn-camera") return (
     <div style={PAGE}>
+      {charOverrides(["thirdPersonDistance", "thirdPersonHeight", "thirdPersonPitch"])}
       {modeToggle}
       {groupHead("FPS", !is3rd)}
       {numField("FOV", "fov", 1)}

@@ -119,6 +119,11 @@ export interface MoveLayer { clip: string; source?: string; part: BodyPart }
  * borrows; `moves` = move name → clip; `inPlace` (default true) pins the skeleton's top
  * bone sideways so clips with root travel stay under the character.
  */
+/** Player settings a character can bring with it (CharacterDef.stats). */
+export type CharacterStats = Partial<Pick<PlayerSettings,
+  "moveSpeed" | "runMultiplier" | "jumpHeight" | "variableJump" | "thirdPersonDistance" | "thirdPersonHeight" | "thirdPersonPitch">>;
+export const CHARACTER_STAT_KEYS = ["moveSpeed", "runMultiplier", "jumpHeight", "variableJump", "thirdPersonDistance", "thirdPersonHeight", "thirdPersonPitch"] as const;
+
 export interface CharacterDef {
   id:           string;
   name:         string;
@@ -139,6 +144,9 @@ export interface CharacterDef {
    *  character (the player's Feel page can turn more off; an effect plays only when both
    *  allow it). */
   feel?:        PlayerFeel;
+  /** The character's own movement and third-person camera (player): each value set here
+   *  wins over the game's player settings; unset = the game's. */
+  stats?:       CharacterStats;
   /** Phase 87: how long one move takes to blend into another, in seconds, by
    *  "from>to" (e.g. "walk>jump"); a pair not listed uses the game's 0.15 s. */
   handoffs?:    Record<string, number>;
